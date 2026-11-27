@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: spotly-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-spotly_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spotly_password}
+      POSTGRES_DB: ${POSTGRES_DB:-spotly_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - spotly_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-spotly_user} -d ${POSTGRES_DB:-spotly_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  spotly_postgres_data:
+    driver: local
