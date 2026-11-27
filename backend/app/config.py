@@ -1,10 +1,18 @@
+from pathlib import Path
 from typing import List
+from pydantic import model_validator, ValidationError
+from pydantic_core import InitErrorDetails
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_JWT_SECRET_PLACEHOLDER: str = "replace-with-a-secure-random-secret"
+
+# Resolve project root so that .env is located canonically regardless of working directory
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -17,7 +25,8 @@ class Settings(BaseSettings):
         "postgresql+psycopg://spotly_user:spotly_password@localhost:5433/spotly_db"
     )
 
-    JWT_SECRET: str = "replace-with-a-secure-random-secret"
+    JWT_SECRET: str = DEV_JWT_SECRET_PLACEHOLDER
+    JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 30
 
     HOLD_TTL_SECONDS: int = 300
@@ -25,6 +34,44 @@ class Settings(BaseSettings):
     SWEEP_INTERVAL_SECONDS: int = 10
 
     CORS_ORIGINS: List[str] = ["http://localhost:5173"]
+
+    @model_validator(mode="after")
+    def validate_jwt_secret_in_production(self) -> "Settings":
+        if self.ENVIRONMENT.strip().lower() == "production":
+            secret = self.JWT_SECRET
+            if not secret or secret == DEV_JWT_SECRET_PLACEHOLDER:
+                raise ValidationError.from_exception_data(
+                    title=self.__class__.__name__,
+                    line_errors=[
+                        InitErrorDetails(
+                            type="value_error",
+                            loc=("JWT_SECRET",),
+                            input="[REDACTED]",
+                            ctx={
+                                "error": ValueError(
+                                    "JWT_SECRET must be explicitly set to a secure, non-default value when ENVIRONMENT=production."
+                                )
+                            },
+                        )
+                    ],
+                )
+            if len(secret.encode("utf-8")) < 32:
+                raise ValidationError.from_exception_data(
+                    title=self.__class__.__name__,
+                    line_errors=[
+                        InitErrorDetails(
+                            type="value_error",
+                            loc=("JWT_SECRET",),
+                            input="[REDACTED]",
+                            ctx={
+                                "error": ValueError(
+                                    "JWT_SECRET must be at least 32 UTF-8 bytes when ENVIRONMENT=production."
+                                )
+                            },
+                        )
+                    ],
+                )
+        return self
 
 
 settings = Settings()

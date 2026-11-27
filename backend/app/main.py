@@ -1,13 +1,28 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.auth import router as auth_router
+from app.config import settings
 
 app = FastAPI(
-    title="Spotly API",
-    description="Event ticket reservation system",
+    title=settings.PROJECT_NAME,
+    description="Event ticket reservation system API",
     version="0.1.0",
 )
 
+if settings.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
-@app.get("/health")
+app.include_router(auth_router)
+
+
+@app.get("/health", tags=["system"])
 def health_check():
     return {
         "status": "healthy",
