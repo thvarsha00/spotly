@@ -1,1 +1,110 @@
-[]
+[
+  {
+    "id": "714f9ebb-d8b2-5087-9e60-d0434583c4a3",
+    "title": "Hyderabad Music Fest",
+    "city": "Hyderabad",
+    "venue": "Nizams Cultural Amphitheatre (Fictional)",
+    "starts_at": "2026-12-15T18:30:00+05:30",
+    "description": "An electrifying evening of indie, classical fusion, and live rock bands beneath the Hyderabad sky.",
+    "status": "published",
+    "ticket_types": [
+      {
+        "id": "314d3b81-c24e-5c2a-ad90-fac4787b10ad",
+        "name": "General",
+        "price_paise": 49900,
+        "capacity": 300,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "422a9445-d47a-55d6-af4c-bc65dc76a751",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "28c644b8-a43c-5ba1-bc75-ab9aef8c2af0",
+    "title": "FutureTech Summit",
+    "city": "Bengaluru",
+    "venue": "Silicon Valley Convention Dome (Fictional)",
+    "starts_at": "2026-12-18T09:30:00+05:30",
+    "description": "Leading innovators, distributed systems engineers, and founders gathering to shape tomorrow's technology landscape.",
+    "status": "published",
+    "ticket_types": [
+      {
+        "id": "f357b7cb-34c1-5285-b783-a440876ff855",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 250,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "e9ff29a9-0f28-54ff-a2d0-351f931624d8",
+        "name": "Premium",
+        "price_paise": 89900,
+        "capacity": 75,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "77ccc4f4-fc0a-561f-b2db-ed55940546fb",
+    "title": "The Comedy Room",
+    "city": "Chennai",
+    "venue": "Marina Bay Laugh House (Fictional)",
+    "starts_at": "2026-12-20T20:00:00+05:30",
+    "description": "An intimate comedy night featuring top stand-up comedians from across India delivering unfiltered laughs.",
+    "status": "published",
+    "ticket_types": [
+      {
+        "id": "2bf14383-b8e7-5644-b893-343b09073b9a",
+        "name": "General",
+        "price_paise": 29900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "be899bab-b16b-51d5-817a-b0671025c285",
+        "name": "Front Row",
+        "price_paise": 59900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "d3fc74f4-6cb6-5c98-923b-47d4a280c9f2",
+    "title": "Creative Canvas",
+    "city": "Mumbai",
+    "venue": "Bandra Art Promenade (Fictional)",
+    "starts_at": "2026-12-22T11:00:00+05:30",
+    "description": "A hands-on exhibition and workshop celebrating modern visual design, contemporary artwork, and digital creativity.",
+    "status": "published",
+    "ticket_types": [
+      {
+        "id": "80809e50-c63d-5877-84e7-435d6ffff943",
+        "name": "Standard",
+        "price_paise": 19900,
+        "capacity": 150,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "09a26906-26dd-55f7-9238-62d88ca50ac5",
+        "name": "Premium",
+        "price_paise": 39900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  }
+]
