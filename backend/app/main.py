@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
+from app.api.events import router as events_router
 from app.config import settings
 
 app = FastAPI(
@@ -20,6 +21,7 @@ if settings.CORS_ORIGINS:
     )
 
 app.include_router(auth_router)
+app.include_router(events_router)
 
 
 @app.get("/health", tags=["system"])

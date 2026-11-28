@@ -8,17 +8,22 @@ Repository: https://github.com/thvarsha00/spotly
 
 ## Status Summary
 
-- **Committed Work:**
-  - `060b22c`: Phase 0 — Project foundation setup (directory structure, `.gitignore`, initial README, initial PROMPTS.md, minimal FastAPI `/health`).
-  - `8851393`: Phase 1 — PostgreSQL database configuration (`backend/app/config.py`, `backend/app/db.py`, `.env.example`, `docker-compose.yml`) and SQLAlchemy 2.0 models (`backend/app/models/`).
-  - `3477053`: Phase 2 — Alembic initial database migration (`alembic.ini`, `alembic/env.py`, `alembic/versions/99dc9056b981_initial_schema.py`).
-  - `fd00a97`: Phase 3 — Validated idempotent event seed loader (`seed_data.json`, `backend/app/seed.py`, `backend/tests/test_seed_validation.py`).
-- **Planned Future Implementation:**
-  - Phase 4: Atomic holds, inventory decrement/increment, and concurrency controls.
-  - Phase 5: Transactional idempotency checking, booking confirmation, and cancellation.
-  - Phase 6: Expiry sweeper and audit logging.
-  - Phase 7: Frontend implementation (React + Vite).
-  - Phase 8: End-to-end tests, CI workflow, and final hardening.
+- **Completed and committed:**
+  - `060b22c`: Phase 0 ? Project foundation.
+  - `8851393`: Phase 1 ? PostgreSQL configuration and SQLAlchemy models.
+  - `3477053`: Phase 2 ? Alembic initial schema migration.
+  - `fd00a97`: Phase 3 ? Validated, idempotent event seed loader.
+- **Implemented locally:**
+  - `c91364b`: Phase 4 ? Authentication and authorization. Committed locally; not yet pushed.
+  - Phase 5 ? Public events and ticket availability APIs. Implemented and tested locally; pending final review and commit.
+- **Next required work:**
+  - Organiser role, event ownership, and organiser-only event creation, as required by the official challenge.
+- **Later work:**
+  - Atomic holds and inventory protection.
+  - Hold expiry and background cleanup.
+  - Idempotent booking confirmation and cancellation.
+  - Audit logging and inventory reconciliation.
+  - React frontend, deployment, end-to-end testing, and final hardening.
 
 ---
 
@@ -132,7 +137,7 @@ Repository: https://github.com/thvarsha00/spotly
 ## Technical Architecture & Invariant Design Notes (Upcoming Phases)
 
 ### 1. Concurrency & Overselling Prevention (`holds` and `ticket_types`)
-*Status: Architecture designed in schema constraints; endpoint implementation planned for Phase 4.*
+*Status: Database constraints are established. Atomic hold creation and concurrency-safe inventory updates remain planned future work.*
 - **Problem:** Concurrent reservation requests attempting to claim the final available tickets must not oversell capacity.
 - **Designed Strategy:**
   - Database check constraint `ck_ticket_types_inventory_counters_le_capacity` (`held + sold <= capacity`) provides absolute engine-level protection.
@@ -145,10 +150,10 @@ Repository: https://github.com/thvarsha00/spotly
     ```
   - PostgreSQL's conditional UPDATE performs the inventory check and increment atomically. Concurrent updates to the same ticket-type row are serialized through row-level locking, and PostgreSQL re-evaluates the WHERE condition after waiting. This prevents overselling without requiring coarse table-level locks.
   - A zero-row update means the requested inventory is unavailable, and the application will return HTTP 409 Conflict, subject to distinguishing missing or unpublished ticket types.
-- **Implementation Note:** This transactional logic will be implemented in the hold creation endpoint and service in Phase 4.
+- **Implementation Note:** This transactional logic will be implemented in a future reservation-service phase, after organiser event creation is complete.
 
 ### 2. Strict Idempotency & Duplicate Prevention (`idempotency_keys`)
-*Status: Schema constraints established; transactional service logic planned for Phase 5.*
+*Status: Schema constraints are established; transactional idempotency and booking service logic remain planned future work.*
 - **Problem:** Network timeouts or client retries can result in duplicate bookings or repeated reservation operations.
 - **Designed Strategy:**
   - Database-enforced uniqueness on `uq_idempotency_user_id_key` `(user_id, key)`.
@@ -157,4 +162,69 @@ Repository: https://github.com/thvarsha00/spotly
   - Once committed, duplicate requests read the existing idempotency record:
     - If the request hash matches, the stored response (`response_status`, `response_body`) is replayed directly.
     - If the request hash differs (attempting to reuse an existing key with different parameters), the service immediately rejects it with HTTP 409 Conflict.
-- **Implementation Note:** This will be implemented as dedicated transactional service logic within reservation endpoints in Phase 5.
+- **Implementation Note:** This will be implemented as dedicated transactional service logic within the future reservation endpoints.
+## Entry 6: 2026-11-27 — Phase 4: Authentication & Authorization
+
+- **Objective:** Implement secure customer authentication, JWT-based sessions, and database-backed role authorization.
+- **Implementation:**
+  - Added customer registration and login endpoints.
+  - Passwords are hashed and verified using bcrypt; plaintext passwords are never stored.
+  - Added JWT creation and validation with subject, issued-at, and expiry claims.
+  - User identity and role are loaded from PostgreSQL on authenticated requests, so database role changes take effect immediately.
+  - Public registration always creates a customer. Clients cannot assign themselves admin privileges.
+  - Added duplicate-registration conflict handling, generic login errors, dummy password verification for unknown email addresses, and UTF-8 password byte-length validation.
+  - Hardened production JWT secret validation and ensured configuration errors do not reveal secret values.
+- **Verification:** 47 tests passed with one non-blocking Starlette/AnyIO deprecation warning.
+- **Commit:** `c91364b67ba519e2ed2558b2be7ed91d39069cad`
+- **Repository status:** Committed locally; not yet pushed to GitHub.
+
+---
+
+## Entry 7: 2026-11-28 — Phase 5: Public Events & Ticket Availability API
+
+- **Objective:** Implement public event discovery and ticket-tier availability endpoints without exposing internal inventory state.
+- **Implementation:**
+  - Added public `GET /events` with pagination (`limit` and `offset`).
+  - Added public `GET /events/{event_id}` for individual event details.
+  - Both endpoints return published events only. Draft and nonexistent event details return the same 404 response.
+  - Ticket availability is calculated exactly as `capacity - held - sold`.
+  - Public ticket-tier responses exclude `capacity`, `held`, and `sold`; public event responses exclude `status` and `created_at`.
+  - Used SQLAlchemy `selectinload` to avoid N+1 queries when loading ticket tiers.
+  - Events are sorted deterministically by start time and event ID.
+  - Added isolated tests using unique event and ticket-tier UUIDs, with cleanup restricted to test-created records.
+  - Registered the events router in `backend/app/main.py`.
+- **Engineering correction:** An initial availability calculation used `max(0, capacity - held - sold)`. This was corrected to the exact subtraction without clamping. Clamping could hide an inventory invariant violation instead of exposing it.
+- **Verification:**
+  - Phase 5 event tests: 14 passed.
+  - Full backend regression suite: 61 passed, 0 failures, with one non-blocking Starlette/AnyIO deprecation warning.
+  - `git diff --check` completed without whitespace errors after cleanup.
+- **Commit:** Pending final review and approval. No commit hash or link exists yet.
+
+---
+
+## Upcoming Official Challenge Requirement: Organiser Event Creation
+
+The official Snovasys problem statement requires an organiser to create events. Public event browsing does not satisfy this requirement by itself.
+
+Planned work:
+- Introduce an `organizer` user role.
+- Associate each event with its organiser using an ownership foreign key.
+- Define a safe organiser provisioning process. Public registration must not allow users to assign themselves privileged roles.
+- Implement organiser-only event creation and server-side ownership authorization.
+- Retain appropriate admin oversight.
+- Add the required Alembic migration, validation, and authorization tests.
+
+These features are not implemented yet and must not be represented as completed.
+
+---
+
+## Updated Implementation Roadmap
+
+- Phase 0: Project foundation — committed.
+- Phase 1: PostgreSQL configuration and SQLAlchemy models — committed.
+- Phase 2: Alembic initial migration — committed.
+- Phase 3: Validated seed data — committed.
+- Phase 4: Authentication and authorization — committed locally; not yet pushed.
+- Phase 5: Public events and ticket availability APIs — implemented locally; pending final review and commit.
+- Next: Organiser role, event ownership, and organiser event creation.
+- Later: Atomic holds and inventory protection, hold expiry, idempotent booking confirmation, cancellation, audit logging, reconciliation, frontend, deployment, and final hardening.
