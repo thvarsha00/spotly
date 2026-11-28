@@ -1,33 +1,538 @@
-# AI Prompts & Engineering Log
 
-This log records prompts, architectural decisions, technical reviews, and engineering corrections during the development of **Spotly** for the Snovasys Fresher Hiring Challenge 2026.
+# Spotly — AI Development & Engineering Log
 
-Repository: https://github.com/thvarsha00/spotly
-
----
-
-## Status Summary
-
-- **Completed and committed:**
-  - `060b22c`: Phase 0 ? Project foundation.
-  - `8851393`: Phase 1 ? PostgreSQL configuration and SQLAlchemy models.
-  - `3477053`: Phase 2 ? Alembic initial schema migration.
-  - `fd00a97`: Phase 3 ? Validated, idempotent event seed loader.
-- **Implemented locally:**
-  - `c91364b`: Phase 4 ? Authentication and authorization. Committed locally; not yet pushed.
-  - Phase 5 ? Public events and ticket availability APIs. Implemented and tested locally; pending final review and commit.
-- **Next required work:**
-  - Organiser role, event ownership, and organiser-only event creation, as required by the official challenge.
-- **Later work:**
-  - Atomic holds and inventory protection.
-  - Hold expiry and background cleanup.
-  - Idempotent booking confirmation and cancellation.
-  - Audit logging and inventory reconciliation.
-  - React frontend, deployment, end-to-end testing, and final hardening.
+**Project:** Spotly
+**Tagline:** Find your event. Claim your spot.
+**Challenge:** Snovasys Fresher Hiring Challenge 2026
+**Repository:** https://github.com/thvarsha00/spotly
+**Stack:** FastAPI, Python, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic v2, React, Vite, pytest
 
 ---
 
-## Entry 1: 2026-11-27 — Phase 0: Project Foundation Setup
+## 1. Project Objective
+
+Build and deploy a reliable event booking platform that allows customers to discover events, check ticket availability, temporarily reserve tickets, and confirm bookings.
+
+The system must protect ticket inventory under concurrent requests and prevent duplicate bookings.
+
+The implementation prioritizes database-level correctness, authorization, transaction safety, and maintainability rather than relying only on frontend validation.
+
+## 2. Technology Stack
+
+### Backend
+- Python 3.10
+- FastAPI
+- SQLAlchemy 2
+- PostgreSQL
+- Alembic
+- Pydantic v2
+- JWT authentication
+- bcrypt password hashing
+- pytest
+
+### Frontend
+- React
+- Vite
+
+### Development and deployment
+- Git and GitHub
+- PostgreSQL
+- Docker Compose for local database setup
+- Render for backend and database hosting
+- Vercel for frontend hosting
+
+---
+
+## 3. Architecture Decisions
+
+### 3.1 Repository structure
+
+The project follows a monorepo structure:
+
+- `backend/` — FastAPI application, database models, migrations, scripts, and tests.
+- `frontend/` — React application.
+- `PROMPTS.md` — AI-assisted development and engineering decision log.
+- `README.md` — Project documentation.
+
+### 3.2 Database
+
+PostgreSQL is the source of truth for application data and booking inventory.
+
+SQLAlchemy 2 is used for database access and Alembic manages schema migrations.
+
+Database constraints and transactional operations are used to protect important business rules.
+
+### 3.3 User roles
+
+The platform supports three roles:
+
+- `customer` — Browse events, reserve tickets, and manage personal bookings.
+- `organizer` — Create and manage events they own.
+- `admin` — Manage organizer privileges and perform administrative operations.
+
+Public registration must always create a customer account. Privileged roles cannot be assigned through public registration.
+
+### 3.4 Ticket inventory
+
+The platform uses general-admission ticket tiers rather than individually assigned seats.
+
+Each ticket tier maintains:
+
+- Capacity
+- Held quantity
+- Sold quantity
+
+Available inventory is calculated as:
+
+`available = capacity - held - sold`
+
+The database must prevent inventory from becoming negative or exceeding capacity.
+
+### 3.5 Reservation policy
+
+- Customers can reserve one or more tickets.
+- Temporary holds have a short time-to-live.
+- The initial planned hold duration is five minutes.
+- Expired or released holds return inventory.
+- Booking confirmation must be idempotent.
+- Customers can only manage their own holds and bookings.
+- Cancellation returns sold inventory exactly once.
+
+### 3.6 Seed events
+
+The initial development seed data contains four events and eight ticket tiers:
+
+| Event | Ticket tier | Price | Capacity |
+|---|---|---:|---:|
+| Hyderabad Music Fest | General | ₹499 | 300 |
+| Hyderabad Music Fest | VIP | ₹999 | 50 |
+| FutureTech Summit | Standard | ₹399 | 250 |
+| FutureTech Summit | Premium | ₹899 | 75 |
+| The Comedy Room | General | ₹299 | 200 |
+| The Comedy Room | Front Row | ₹599 | 40 |
+| Creative Canvas | Standard | ₹199 | 150 |
+| Creative Canvas | Premium | ₹399 | 50 |
+
+Existing seed events are initially unassigned to an organizer. They are retained when the organizer ownership migration is applied.
+
+---
+
+## 4. Critical Challenge Requirements
+
+The official challenge requires:
+
+1. User registration and login.
+2. Organizer event creation with fixed capacity.
+3. Public event discovery and availability.
+4. Temporary ticket holds with visible expiry.
+5. Idempotent booking confirmation.
+6. Cancellation and automatic expiry with inventory release.
+7. A user's own booking history.
+
+### Critical correctness guarantees
+
+**G1 — No overselling**
+
+Concurrent reservations must not exceed available ticket inventory. The database must enforce this through conditional updates, row locking, or equivalent database-level protection.
+
+**G2 — Automatic hold expiry**
+
+Expired holds must release their inventory. Expiry cannot depend exclusively on a user manually refreshing the page.
+
+**G3 — Idempotent confirmation**
+
+Repeating a confirmation request with the same idempotency key and request must return the original result without creating another booking.
+
+**G4 — Ownership authorization**
+
+A user must not be able to confirm, release, or cancel another user's reservation by changing an identifier in the request.
+
+---
+
+## 5. Engineering Design: Inventory Concurrency
+
+### 5.1 Atomic inventory reservation
+
+The planned reservation operation uses a conditional PostgreSQL update:
+
+```sql
+UPDATE ticket_types
+SET held = held + :quantity
+WHERE id = :ticket_type_id
+  AND capacity - held - sold >= :quantity
+RETURNING id;
+```
+
+The inventory check and increment occur in one atomic database operation.
+
+Concurrent updates to the same ticket-type row are serialized through PostgreSQL row-level locking. PostgreSQL re-evaluates the `WHERE` condition after waiting for a conflicting update.
+
+This prevents two concurrent requests from successfully reserving the same remaining inventory.
+
+A zero-row update indicates unavailable inventory. The application must distinguish missing or unpublished ticket types from sold-out inventory before returning the appropriate response.
+
+### 5.2 Hold expiry and inventory release
+
+The hold lifecycle is designed around guarded state transitions.
+
+A hold can transition from active to:
+
+- Confirmed
+- Released
+- Expired
+
+Inventory must be returned only when the active state transition succeeds.
+
+Expiry uses the database clock rather than relying on application-server clocks.
+
+A background sweeper will process expired holds in batches using `FOR UPDATE SKIP LOCKED`.
+
+The intended lock order is:
+
+1. Lock hold records.
+2. Lock affected ticket inventory rows in sorted ticket-type order.
+3. Perform guarded state transitions and inventory updates.
+4. Commit the transaction.
+
+This reduces the risk of duplicate releases and deadlocks.
+
+### 5.3 Idempotency and duplicate prevention
+
+The `idempotency_keys` table uses a database-enforced unique constraint:
+
+`uq_idempotency_user_id_key`
+
+The uniqueness scope is `(user_id, key)`.
+
+The intended confirmation process:
+
+1. Insert a pending idempotency record.
+2. Handle concurrent duplicate requests through the unique constraint.
+3. Compare the request hash when an existing key is found.
+4. Replay the stored response if the request hash matches.
+5. Return HTTP 409 if the same key is reused with different request parameters.
+6. Store the final response status and body in the same transaction as the booking operation.
+
+An expired confirmation response must also be stored so retries with the same key receive the same result.
+
+### 5.4 Ownership and authorization
+
+Authenticated identity is derived from the JWT and verified against the database.
+
+Roles are loaded from PostgreSQL on authenticated requests rather than trusted from JWT role claims.
+
+All user-specific hold and booking operations must include ownership restrictions in their database queries.
+
+A missing record and another user's record should not expose each other's existence.
+
+---
+
+## 6. Development Phases
+
+### Phase 0 — Project Foundation
+
+**Status: Completed and committed**
+
+Implementation:
+- Created the monorepo structure.
+- Added `.gitignore`.
+- Added `.env.example`.
+- Added Docker Compose configuration.
+- Created initial README and PROMPTS.md.
+- Added a minimal FastAPI application with a health endpoint.
+
+Verification:
+- Backend application starts successfully.
+- Health endpoint responds successfully.
+
+Commit: `060b22c`
+
+### Phase 1 — PostgreSQL Configuration and SQLAlchemy Models
+
+**Status: Completed and committed**
+
+Implementation:
+- Added application configuration.
+- Added PostgreSQL database connection management.
+- Added SQLAlchemy 2 model definitions.
+- Added UUID identifiers and PostgreSQL-specific types where appropriate.
+- Added database relationships, constraints, and indexes.
+- Kept real environment secrets outside Git.
+
+Verification:
+- PostgreSQL connection established successfully.
+- `SELECT 1` executed successfully.
+- Database models loaded successfully.
+
+Commit: `8851393`
+
+### Phase 2 — Initial Alembic Migration
+
+**Status: Completed and committed**
+
+Implementation:
+- Configured Alembic.
+- Added the initial database migration.
+- Created the initial schema from SQLAlchemy models.
+
+Verification:
+- Migration upgrade completed successfully.
+- Current database revision: `99dc9056b981`.
+- `alembic check` reported no new upgrade operations.
+
+Commit: `3477053`
+
+### Phase 3 — Validated Seed Data
+
+**Status: Completed and committed**
+
+Implementation:
+- Added four development events and eight ticket tiers.
+- Implemented strict JSON validation.
+- Added UUID duplicate validation.
+- Added timezone-aware timestamp validation.
+- Added inventory and event-status validation.
+- Implemented insert-only, idempotent seed loading.
+- Existing matching records are skipped.
+- Conflicting existing records cause an error instead of being silently overwritten.
+- Seed insertion runs within a transaction.
+
+Verification:
+- First seed run inserted four events and eight ticket tiers.
+- Second seed run inserted zero records and skipped existing records.
+- Fifteen seed-validation tests passed.
+
+Commit: `fd00a97`
+
+### Documentation — Engineering Log
+
+**Status: Committed**
+
+Implementation:
+- Added the initial engineering log.
+- Recorded important AI-assisted development decisions and corrections.
+
+Commit: `c7798b5`
+
+### Phase 4 — Authentication and Authorization
+
+**Status: Implemented, tested, and committed locally**
+
+Implementation:
+- Added customer registration.
+- Added login and JWT access-token generation.
+- Added bcrypt password hashing and verification.
+- Added authenticated `/auth/me`.
+- Added an admin verification endpoint.
+- Added database-backed user identity and role loading.
+- Prevented public registration from assigning privileged roles.
+- Added duplicate-registration conflict handling.
+- Added generic login errors to avoid revealing whether an email exists.
+- Added dummy password verification for unknown email addresses.
+- Added password UTF-8 byte-length validation.
+- Added JWT subject validation and expiry handling.
+- Added production JWT secret validation.
+- Ensured configuration errors do not reveal secret values.
+
+Engineering corrections:
+- Password validation uses UTF-8 byte length, not only character count.
+- Passwords are not stripped or trimmed.
+- User roles are read from the database on authenticated requests, allowing role changes to take effect immediately.
+
+Verification:
+- 47 backend tests passed at the time of the Phase 4 implementation.
+- No test failures.
+- One non-blocking Starlette/AnyIO deprecation warning.
+
+Commit: `c91364b67ba519e2ed2558b2be7ed91d39069cad`
+
+Repository status: Committed locally; not yet pushed to GitHub.
+
+### Phase 5 — Public Events and Ticket Availability API
+
+**Status: Implemented, tested, and committed locally**
+
+Implementation:
+- Added public `GET /events`.
+- Added public `GET /events/{event_id}`.
+- Added pagination using `limit` and `offset`.
+- Restricted public event discovery to published events.
+- Draft and nonexistent event details return the same 404 response.
+- Added ticket availability calculation.
+- Excluded internal inventory counters from public responses.
+- Excluded internal event status and creation metadata from public responses.
+- Used SQLAlchemy `selectinload` to avoid N+1 queries when loading ticket tiers.
+- Added deterministic event ordering by start time and event ID.
+- Registered the events router in the FastAPI application.
+
+Engineering correction:
+- An initial availability calculation used `max(0, capacity - held - sold)`.
+- This was corrected to exact subtraction.
+- Clamping could hide an inventory invariant violation rather than expose it.
+
+Verification:
+- Phase 5 event tests: 14 passed.
+- Full backend regression suite at that stage: 61 passed.
+- Zero test failures.
+- One non-blocking Starlette/AnyIO deprecation warning.
+
+Commit: `a53ecb6`
+
+Repository status: Committed locally; not yet pushed to GitHub.
+
+### Phase 6 — Organizer Role and Event Ownership Foundation
+
+**Status: Implemented, tested, and pending final review and commit**
+
+Objective:
+Establish controlled organizer provisioning, database-backed event ownership, and admin oversight.
+
+Implementation:
+- Added the `organizer` role to the database user-role constraint.
+- Added nullable `events.organizer_id`.
+- Added a foreign key from event ownership to users.
+- Added an index on `events.organizer_id`.
+- Preserved existing seeded events without assigning artificial owners.
+- Added the Alembic migration for organizer role support and event ownership.
+- Added `require_organizer`, allowing organizers and admins while rejecting customers.
+- Added an admin-only endpoint to promote customers to organizers.
+- Added audit logging for organizer promotions.
+- Recorded the role change and audit record in the same database transaction.
+- Added a guarded admin bootstrap script.
+- The bootstrap script prevents duplicate admin creation and refuses to reuse an existing account email.
+- Added six tests for organizer promotion and authorization.
+
+Engineering decisions:
+- Public registration remains customer-only.
+- Organizer privileges are granted through an authenticated admin operation.
+- Event ownership is nullable for backward compatibility with existing seed data.
+- Existing events remain unchanged during the migration.
+- The database migration was applied successfully.
+
+Verification:
+- Alembic current revision: `6fc6c0b7b1e1`.
+- `alembic check` reported no new upgrade operations.
+- Phase 6 admin tests: 6 passed.
+- Full backend regression suite: 67 passed, 0 failures.
+- One non-blocking Starlette/AnyIO deprecation warning.
+
+Repository status:
+- Phase 6 changes are local and uncommitted.
+- No Phase 6 commit or push has been made.
+
+---
+
+## 7. Remaining Official Challenge Requirement: Organizer Event Creation
+
+The organizer role and event ownership foundation are implemented.
+
+However, organizer event creation and ownership-enforced event management are not yet complete.
+
+Remaining work:
+- Implement organizer-only event creation.
+- Associate each newly created event with the authenticated organizer.
+- Add server-side ownership checks for event management.
+- Allow appropriate admin oversight.
+- Add validation tests for event creation.
+- Add authorization tests for event ownership.
+- Verify that organizers cannot modify or manage events belonging to other organizers.
+
+These features must not be represented as completed until implemented and tested.
+
+---
+
+## 8. Updated Implementation Roadmap
+
+| Phase | Work | Status |
+|---|---|---|
+| Phase 0 | Project foundation | Completed |
+| Phase 1 | PostgreSQL and SQLAlchemy models | Completed |
+| Phase 2 | Initial Alembic migration | Completed |
+| Phase 3 | Validated seed data | Completed |
+| Phase 4 | Authentication and authorization | Implemented, tested, committed locally |
+| Phase 5 | Public events and availability API | Implemented, tested, committed locally |
+| Phase 6 | Organizer role, event ownership, admin promotion | Implemented, tested, pending review and commit |
+| Phase 7 | Organizer event creation and ownership enforcement | Pending |
+| Phase 8 | Atomic ticket holds and inventory protection | Pending |
+| Phase 9 | Hold expiry and inventory release | Pending |
+| Phase 10 | Idempotent booking confirmation | Pending |
+| Phase 11 | Booking cancellation and user booking history | Pending |
+| Phase 12 | Audit logs and inventory reconciliation APIs | Pending |
+| Phase 13 | React frontend integration | Pending |
+| Phase 14 | Deployment and production hardening | Pending |
+| Phase 15 | Final testing and challenge submission | Pending |
+
+---
+
+## 9. Testing Strategy
+
+Testing uses PostgreSQL-backed integration tests where database behavior matters.
+
+The test suite covers:
+
+- Customer registration and login.
+- Password hashing and validation.
+- JWT validation and authorization.
+- Database-backed role changes.
+- Public event visibility.
+- Ticket availability calculations.
+- Pagination and validation.
+- Seed data validation.
+- Organizer promotion.
+- Audit logging.
+- Role-based endpoint protection.
+- Missing-user and duplicate-promotion handling.
+
+Planned critical booking tests include:
+
+- Concurrent reservations against limited inventory.
+- Randomized ticket quantities.
+- Automatic expiry and inventory release.
+- Concurrent confirmation using the same idempotency key.
+- Reuse of an idempotency key with a different request.
+- Different idempotency keys attempting to confirm the same hold.
+- Cross-user access attempts.
+- Expired hold confirmation.
+- Duplicate cancellation.
+- Transaction rollback.
+- Inventory reconciliation.
+- Deadlock stress testing.
+
+Critical concurrency tests must use independent database sessions and real PostgreSQL transactions.
+
+---
+
+## 10. Development and Repository Rules
+
+- Keep the GitHub repository private until the challenge deadline requires publication.
+- Maintain genuine and regular commit history.
+- Do not commit `.env` files or real secrets.
+- Commit `.env.example` instead of actual credentials.
+- Keep `PROMPTS.md` updated throughout AI-assisted development.
+- Record important prompts, implementation mistakes, and corrections.
+- Do not claim a feature is complete without implementation and verification.
+- Do not claim a test validates behavior that it does not directly cover.
+- Preserve existing data during schema changes unless a migration explicitly requires otherwise.
+- Use database-level protections for critical booking invariants.
+- Do not push unreviewed code.
+
+---
+
+## 11. AI-Assisted Development Log
+
+This document records significant AI-assisted development work, engineering decisions, and corrections.
+
+For each major implementation phase, record:
+
+1. The objective and prompt.
+2. The proposed implementation.
+3. Important mistakes or risks identified.
+4. Corrections made and why.
+5. Tests and verification results.
+6. The resulting commit reference, when committed.
+
+AI assistance is used as a development aid. The implementation must still be understood, reviewed, tested, and explainable by the project author.
+### Entry 1: 2026-11-27 — Phase 0: Project Foundation Setup
 
 - **Objective:** Establish the foundational directory structure, configuration templates, version control, and a verifiable minimal FastAPI backend with `/health`.
 - **Prompt Summary:**
@@ -48,7 +553,7 @@ Repository: https://github.com/thvarsha00/spotly
 
 ---
 
-## Entry 2: 2026-11-27 — Phase 1: Database Connection Foundation & Port Conflict Triage
+### Entry 2: 2026-11-27 — Phase 1: Database Connection Foundation & Port Conflict Triage
 
 - **Objective:** Implement Pydantic v2 Settings and SQLAlchemy 2.0 engine targeting PostgreSQL, verify session dependency `get_db()`, and diagnose connection failure.
 - **Prompt Summary:**
@@ -71,7 +576,7 @@ Repository: https://github.com/thvarsha00/spotly
 
 ---
 
-## Entry 3: 2026-11-27 — Phase 1: SQLAlchemy 2.0 Data Models & Inventory Safety Audit
+### Entry 3: 2026-11-27 — Phase 1: SQLAlchemy 2.0 Data Models & Inventory Safety Audit
 
 - **Objective:** Create the 7 core SQLAlchemy 2.0 models with UUID primary keys, timezone-aware timestamps, integer paise pricing, and check constraints (`held + sold <= capacity`), followed by a read-only architectural safety audit.
 - **Prompt Summary:**
@@ -92,7 +597,7 @@ Repository: https://github.com/thvarsha00/spotly
 
 ---
 
-## Entry 4: 2026-11-27 — Phase 2: Alembic Migration Foundation & Config Hardening
+### Entry 4: 2026-11-27 — Phase 2: Alembic Migration Foundation & Config Hardening
 
 - **Objective:** Configure Alembic for SQLAlchemy 2.0 autogeneration, generate the initial baseline migration, and harden URL parsing.
 - **Prompt Summary:**
@@ -112,7 +617,7 @@ Repository: https://github.com/thvarsha00/spotly
 
 ---
 
-## Entry 5: 2026-11-27 — Phase 3: Seed Data Architecture, Strict Types & Timezone Validation
+### Entry 5: 2026-11-27 — Phase 3: Seed Data Architecture, Strict Types & Timezone Validation
 
 - **Objective:** Author four fictional demo events with 8 ticket tiers in `seed_data.json` and build a strictly validated, idempotent CLI seed loader (`backend/app/seed.py`).
 - **Prompt Summary:**
@@ -131,100 +636,80 @@ Repository: https://github.com/thvarsha00/spotly
   - Ran read-only SQL queries to verify prices stored in integer paise and all inventory counters initialized to 0.
 - **Commit Link:**
   https://github.com/thvarsha00/spotly/commit/fd00a97ada2c861a223ab5c489452b4d7e0d3192 — *feat(seed): add validated idempotent event seed loader*
+---
+
+### Entry 6: 2026-11-28 — Phase 4: Authentication and Authorization
+
+- **Objective:** Implement secure customer registration, login, JWT authentication, current-user retrieval, and server-side role authorization.
+- **Prompt Summary:**
+  Build the authentication layer using FastAPI, Pydantic v2, SQLAlchemy, bcrypt password hashing, and JWT access tokens. Enforce strict request validation, prevent users from assigning privileged roles during registration, and verify authorization against the current database user.
+- **AI/Tool Output:**
+  Implemented password hashing and verification, JWT creation and decoding, registration and login endpoints, the `/auth/me` endpoint, and reusable authentication and admin dependencies.
+- **What Was Incomplete, Incorrect, or Needed Improvement:**
+  1. Registration needed to reject extra fields so a client could not register directly as an organizer or admin.
+  2. Password validation needed to account for bcrypt's 72-byte input limit, not just character count.
+  3. Authentication needed to distinguish expired tokens from invalid tokens while returning safe HTTP errors.
+  4. Authorization needed to load the current user from PostgreSQL rather than trusting a role claim supplied in a token.
+- **Developer Review & Actions:**
+  - Enforced strict request schemas and customer-only public registration.
+  - Added password length and UTF-8 byte validation.
+  - Added generic login failure responses and dummy password verification for unknown email addresses.
+  - Added database-backed current-user lookup and admin authorization.
+  - Hardened production JWT secret validation.
+  - Verified the authentication test suite: 47 tests passed at the Phase 4 checkpoint.
+- **Commit Reference:**
+  `c91364b67ba519e2ed2558b2be7ed91d39069cad` — *Phase 4 authentication and authorization implementation*. Committed locally; not yet pushed.
 
 ---
 
-## Technical Architecture & Invariant Design Notes (Upcoming Phases)
+### Entry 7: 2026-11-28 — Phase 5: Public Events and Ticket Availability API
 
-### 1. Concurrency & Overselling Prevention (`holds` and `ticket_types`)
-*Status: Database constraints are established. Atomic hold creation and concurrency-safe inventory updates remain planned future work.*
-- **Problem:** Concurrent reservation requests attempting to claim the final available tickets must not oversell capacity.
-- **Designed Strategy:**
-  - Database check constraint `ck_ticket_types_inventory_counters_le_capacity` (`held + sold <= capacity`) provides absolute engine-level protection.
-  - Application layer will use atomic SQL updates:
-    ```sql
-    UPDATE ticket_types
-    SET held = held + :qty
-    WHERE id = :ticket_type_id
-      AND (capacity - held - sold) >= :qty;
-    ```
-  - PostgreSQL's conditional UPDATE performs the inventory check and increment atomically. Concurrent updates to the same ticket-type row are serialized through row-level locking, and PostgreSQL re-evaluates the WHERE condition after waiting. This prevents overselling without requiring coarse table-level locks.
-  - A zero-row update means the requested inventory is unavailable, and the application will return HTTP 409 Conflict, subject to distinguishing missing or unpublished ticket types.
-- **Implementation Note:** This transactional logic will be implemented in a future reservation-service phase, after organiser event creation is complete.
-
-### 2. Strict Idempotency & Duplicate Prevention (`idempotency_keys`)
-*Status: Schema constraints are established; transactional idempotency and booking service logic remain planned future work.*
-- **Problem:** Network timeouts or client retries can result in duplicate bookings or repeated reservation operations.
-- **Designed Strategy:**
-  - Database-enforced uniqueness on `uq_idempotency_user_id_key` `(user_id, key)`.
-  - In-flight requests insert a pending record (`response_status IS NULL`).
-  - Concurrent duplicate requests with the same `(user_id, key)` will encounter a unique-key conflict and wait for the in-flight transaction to commit or roll back.
-  - Once committed, duplicate requests read the existing idempotency record:
-    - If the request hash matches, the stored response (`response_status`, `response_body`) is replayed directly.
-    - If the request hash differs (attempting to reuse an existing key with different parameters), the service immediately rejects it with HTTP 409 Conflict.
-- **Implementation Note:** This will be implemented as dedicated transactional service logic within the future reservation endpoints.
-## Entry 6: 2026-11-27 — Phase 4: Authentication & Authorization
-
-- **Objective:** Implement secure customer authentication, JWT-based sessions, and database-backed role authorization.
-- **Implementation:**
-  - Added customer registration and login endpoints.
-  - Passwords are hashed and verified using bcrypt; plaintext passwords are never stored.
-  - Added JWT creation and validation with subject, issued-at, and expiry claims.
-  - User identity and role are loaded from PostgreSQL on authenticated requests, so database role changes take effect immediately.
-  - Public registration always creates a customer. Clients cannot assign themselves admin privileges.
-  - Added duplicate-registration conflict handling, generic login errors, dummy password verification for unknown email addresses, and UTF-8 password byte-length validation.
-  - Hardened production JWT secret validation and ensured configuration errors do not reveal secret values.
-- **Verification:** 47 tests passed with one non-blocking Starlette/AnyIO deprecation warning.
-- **Commit:** `c91364b67ba519e2ed2558b2be7ed91d39069cad`
-- **Repository status:** Committed locally; not yet pushed to GitHub.
+- **Objective:** Allow users to browse published events and inspect ticket availability without exposing internal inventory counters.
+- **Prompt Summary:**
+  Implement public event listing and event detail endpoints with pagination, deterministic ordering, published-event filtering, and response schemas that calculate available ticket quantities from capacity, held, and sold values.
+- **AI/Tool Output:**
+  Added event response schemas and public API routes for listing published events and retrieving an individual published event. Registered the events router in the FastAPI application.
+- **What Was Incomplete, Incorrect, or Needed Improvement:**
+  1. Internal fields such as `capacity`, `held`, and `sold` should not be exposed directly in public responses.
+  2. Availability should be calculated consistently as `capacity - held - sold`.
+  3. Draft events should not be visible through public endpoints.
+  4. Event listing needed deterministic ordering when multiple events have the same start time.
+- **Developer Review & Actions:**
+  - Added computed `available_quantity` and `is_available` response fields.
+  - Excluded internal inventory counters from public ticket responses.
+  - Restricted public endpoints to published events.
+  - Added pagination and deterministic ordering by event start time and event ID.
+  - Verified the complete backend test suite: 61 tests passed at the Phase 5 checkpoint.
+- **Commit Reference:**
+  `a53ecb6` — *feat(events): add public event and availability APIs*. Committed locally; not yet pushed.
 
 ---
 
-## Entry 7: 2026-11-28 — Phase 5: Public Events & Ticket Availability API
+### Entry 8: 2026-11-28 — Phase 6: Organizer Role, Event Ownership Foundation, and Admin Promotion
 
-- **Objective:** Implement public event discovery and ticket-tier availability endpoints without exposing internal inventory state.
-- **Implementation:**
-  - Added public `GET /events` with pagination (`limit` and `offset`).
-  - Added public `GET /events/{event_id}` for individual event details.
-  - Both endpoints return published events only. Draft and nonexistent event details return the same 404 response.
-  - Ticket availability is calculated exactly as `capacity - held - sold`.
-  - Public ticket-tier responses exclude `capacity`, `held`, and `sold`; public event responses exclude `status` and `created_at`.
-  - Used SQLAlchemy `selectinload` to avoid N+1 queries when loading ticket tiers.
-  - Events are sorted deterministically by start time and event ID.
-  - Added isolated tests using unique event and ticket-tier UUIDs, with cleanup restricted to test-created records.
-  - Registered the events router in `backend/app/main.py`.
-- **Engineering correction:** An initial availability calculation used `max(0, capacity - held - sold)`. This was corrected to the exact subtraction without clamping. Clamping could hide an inventory invariant violation instead of exposing it.
-- **Verification:**
-  - Phase 5 event tests: 14 passed.
-  - Full backend regression suite: 61 passed, 0 failures, with one non-blocking Starlette/AnyIO deprecation warning.
-  - `git diff --check` completed without whitespace errors after cleanup.
-- **Commit:** Pending final review and approval. No commit hash or link exists yet.
-
----
-
-## Upcoming Official Challenge Requirement: Organiser Event Creation
-
-The official Snovasys problem statement requires an organiser to create events. Public event browsing does not satisfy this requirement by itself.
-
-Planned work:
-- Introduce an `organizer` user role.
-- Associate each event with its organiser using an ownership foreign key.
-- Define a safe organiser provisioning process. Public registration must not allow users to assign themselves privileged roles.
-- Implement organiser-only event creation and server-side ownership authorization.
-- Retain appropriate admin oversight.
-- Add the required Alembic migration, validation, and authorization tests.
-
-These features are not implemented yet and must not be represented as completed.
-
----
-
-## Updated Implementation Roadmap
-
-- Phase 0: Project foundation — committed.
-- Phase 1: PostgreSQL configuration and SQLAlchemy models — committed.
-- Phase 2: Alembic initial migration — committed.
-- Phase 3: Validated seed data — committed.
-- Phase 4: Authentication and authorization — committed locally; not yet pushed.
-- Phase 5: Public events and ticket availability APIs — implemented locally; pending final review and commit.
-- Next: Organiser role, event ownership, and organiser event creation.
-- Later: Atomic holds and inventory protection, hold expiry, idempotent booking confirmation, cancellation, audit logging, reconciliation, frontend, deployment, and final hardening.
+- **Objective:** Establish the organizer role, associate events with their organizers, and provide a protected administrative workflow for promoting customer accounts.
+- **Prompt Summary:**
+  Extend the user role model and PostgreSQL schema to support organizers. Add nullable event ownership for existing seeded events, implement server-side organizer authorization, create a secure first-admin bootstrap script, and add an admin-only customer promotion endpoint with audit logging.
+- **AI/Tool Output:**
+  Added an Alembic migration for the organizer role and nullable `events.organizer_id` foreign key. Updated SQLAlchemy relationships and authorization dependencies. Implemented an admin promotion endpoint and a first-admin bootstrap script.
+- **What Was Incomplete, Incorrect, or Needed Improvement:**
+  1. The existing database role constraint initially allowed only customer and admin roles; the migration needed to add organizer without losing existing users.
+  2. Existing seeded events needed to remain valid with nullable organizer ownership.
+  3. Organizer access needed to be checked server-side, with admin access also permitted where appropriate.
+  4. Administrative role changes needed an audit record in the same database transaction.
+  5. The bootstrap script's original email validation only checked for an `@` character and was subsequently improved to use Pydantic `EmailStr` validation.
+- **Developer Review & Actions:**
+  - Created migration `6fc6c0b7b1e1` and applied it successfully.
+  - Verified the database role constraint, nullable organizer foreign key, and `RESTRICT` deletion behavior.
+  - Confirmed existing seeded events remained intact and unassigned.
+  - Added `require_organizer`, permitting organizer and admin roles.
+  - Added an admin-only customer promotion endpoint with row locking, role checks, and audit logging.
+  - Created a bootstrap script using a PostgreSQL advisory transaction lock to prevent concurrent first-admin creation.
+  - Added six admin endpoint tests covering successful promotion, audit logging, unauthorized roles, missing users, and invalid role transitions.
+  - Verified the full backend suite at the Phase 6 checkpoint: 67 tests passed.
+  - After the subsequent test-helper and bootstrap email-validation cleanup, verified both Python files compile and all six admin tests pass.
+  - Verified `alembic check` reported no new upgrade operations after the migration was applied.
+- **Current Status:**
+  Phase 6 implementation and cleanup are under review. Organizer event creation and the booking/hold workflows are not yet implemented.
+- **Commit Reference:**
+  Not committed yet.
