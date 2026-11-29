@@ -710,6 +710,48 @@ AI assistance is used as a development aid. The implementation must still be und
   - After the subsequent test-helper and bootstrap email-validation cleanup, verified both Python files compile and all six admin tests pass.
   - Verified `alembic check` reported no new upgrade operations after the migration was applied.
 - **Current Status:**
-  Phase 6 implementation and cleanup are under review. Organizer event creation and the booking/hold workflows are not yet implemented.
+  Phase 6 implementation is complete and committed locally. Phase 7 organizer event creation has been implemented and tested. Booking and hold workflows remain pending.
 - **Commit Reference:**
-  Not committed yet.
+  `938753f` — *feat(admin): add organizer role and promotion*. Committed locally; not yet pushed.
+---
+
+### Entry 9: 2026-11-28 — Phase 7: Organizer Event Creation and Atomic Ticket Tier Initialization
+
+- **Objective:** Allow authorized organizers and administrators to create draft events with an initial ticket tier in a single database transaction.
+
+- **Prompt Summary:**
+  Implement `POST /events` using FastAPI, SQLAlchemy, and Pydantic v2. Require organizer or admin authorization, assign event ownership from the authenticated user, prevent clients from controlling internal fields, initialize ticket inventory safely, validate event dates and ticket values, and ensure event and ticket-tier creation are atomic.
+
+- **AI/Tool Output:**
+  Added the event creation endpoint to `backend/app/api/events.py` and request schemas to `backend/app/schemas/events.py`. Added `backend/tests/test_event_creation.py` to verify authorization, validation, ownership, inventory initialization, and transaction rollback.
+
+- **What Was Incomplete, Incorrect, or Needed Improvement:**
+  1. Ticket price and capacity needed strict integer validation to reject booleans and floats.
+  2. Unexpected request fields needed to be rejected, including attempts to provide `organizer_id`, `status`, `held`, or `sold`.
+  3. Event ownership needed to come from the authenticated user rather than client input.
+  4. Newly created events must always start as drafts.
+  5. Event and initial ticket-tier creation must be atomic.
+  6. Event start times must be timezone-aware and in the future.
+
+- **Developer Review & Actions:**
+  - Implemented `POST /events` with organizer/admin authorization.
+  - Assigned `organizer_id` from the authenticated user's database record.
+  - Explicitly set new event status to `draft`.
+  - Created the event and initial ticket tier in one transaction using `flush()` and a single commit.
+  - Initialized `held` and `sold` to zero.
+  - Added rollback handling for transaction failures.
+  - Preserved the existing public event listing and detail endpoints.
+  - Added strict integer validation for `price_paise` and `capacity`.
+  - Added validation for event dates, required fields, string lengths, and unexpected request fields.
+  - Added tests for organizer/admin access, customer and unauthenticated access rejection, server-controlled fields, invalid dates, invalid ticket values, and empty event titles.
+  - Added a simulated commit-failure test verifying that the event is not persisted when ticket-tier creation fails.
+  - Verified the event creation test suite: 18 passed.
+  - Verified the complete backend test suite: 85 passed, 0 failed.
+  - `git diff --check` completed without errors.
+  - One non-blocking Starlette/AnyIO deprecation warning remained.
+
+- **Current Status:**
+  Phase 7 implementation and tests pass. Final code review and Git review are pending. No Phase 7 commit or push has been performed.
+
+- **Commit Reference:**
+  Pending.
