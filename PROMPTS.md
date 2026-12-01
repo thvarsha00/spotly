@@ -1016,3 +1016,33 @@ AI assistance is used as a development aid. The implementation must still be und
 
 - **Commit Reference:**
   Pending developer review and explicit commit approval. Not pushed.
+## 2026-11-29 - Phase 8B: hold release and automatic expiry
+
+**Goal:** `DELETE /holds/{hold_id}` plus a background expiry worker; inventory restored exactly once even when release and expiry race.
+
+**Implementation**
+- Added `backend/app/hold_lifecycle.py` for manual release and bounded expiry batches.
+- Added `backend/app/api/hold_release.py` and `backend/app/schemas/hold_lifecycle.py` for the customer release API.
+- Added `backend/app/expiry_worker.py`; FastAPI lifespan starts and stops the periodic worker, and synchronous database work runs in a worker thread.
+- Integrated the release router and expiry lifespan in `backend/app/main.py`.
+- Connected `settings.HOLD_TTL_SECONDS` to PostgreSQL hold expiry calculation in `backend/app/api/holds.py`.
+- Lock order: holds rows first, then ticket type rows in sorted order. Phase 9 confirmation must follow the same order.
+- Expiry batches use `FOR UPDATE SKIP LOCKED`. Inventory restoration is guarded by `held >= qty`; hold transition, inventory update and audit insertion share one transaction.
+- Manual release reads PostgreSQL `clock_timestamp()` after acquiring the hold row lock so time spent waiting for the lock cannot make the expiry decision stale.
+- `SWEEP_INTERVAL_SECONDS` must be finite and positive. `expire_due_holds` accepts integer batch sizes from 1 through 1000 only.
+- Automatic expiry writes `hold.expired` with `actor_id=NULL`; manual release writes `hold.released` with the customer actor.
+
+**API behavior**
+- Missing or another customer's hold: 404.
+- Confirmed hold: 409.
+- Active and unexpired hold: released, inventory restored.
+- Active but overdue hold: expired, inventory restored, API returns 409.
+- Already released hold: idempotent 200; no second inventory decrement.
+
+**Limitations**
+- The worker runs inside the API process. It does not run during application downtime. Holds that expire during downtime are processed on the first sweep after restart; inventory remains held until then.
+- A Python worker thread cannot be forcibly terminated. Shutdown requests a stop between batches and waits up to 15 seconds. An in-flight batch completes or rolls back atomically.
+
+**Verification status**
+- The implementation and tests are included in the Phase 8B patch package.
+- Tests have NOT yet been run against the user's project environment or PostgreSQL database. Do not mark Phase 8B complete until focused tests, the full backend suite and `git diff --check` have been run successfully.
