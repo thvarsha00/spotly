@@ -1,4 +1,4 @@
-
+﻿
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List
@@ -84,4 +84,6 @@ class User(Base):
         "Event",
         back_populates="organizer",
         passive_deletes="all",
+        foreign_keys="Event.organizer_id",
     )
+

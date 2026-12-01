@@ -1,5 +1,7 @@
 import uuid
 from datetime import datetime
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -8,6 +10,7 @@ class RegisterRequest(BaseModel):
 
     email: EmailStr
     password: str = Field(min_length=8)
+    role: Literal["customer", "organizer"] = "customer"
 
     @field_validator("email")
     @classmethod

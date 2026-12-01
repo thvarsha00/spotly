@@ -143,3 +143,65 @@ def test_env_file_resolution_paths_configured():
     # Verify that model_config env_file is exactly the canonical root .env file
     env_file = Settings.model_config.get("env_file")
     assert env_file == PROJECT_ROOT / ".env"
+
+
+def test_payments_disabled_does_not_require_razorpay_credentials():
+    cfg = Settings(_env_file=None, PAYMENTS_ENABLED=False)
+
+    assert cfg.PAYMENTS_ENABLED is False
+    assert cfg.RAZORPAY_KEY_ID is None
+    assert cfg.RAZORPAY_KEY_SECRET is None
+    assert cfg.RAZORPAY_WEBHOOK_SECRET is None
+
+
+def test_payments_enabled_requires_all_razorpay_secrets():
+    credentials = {
+        "RAZORPAY_KEY_ID": "rzp_test_example",
+        "RAZORPAY_KEY_SECRET": "test_secret_value",
+        "RAZORPAY_WEBHOOK_SECRET": "webhook_secret_value",
+    }
+
+    for missing_name in credentials:
+        incomplete = {
+            name: value
+            for name, value in credentials.items()
+            if name != missing_name
+        }
+
+        try:
+            Settings(
+                _env_file=None,
+                PAYMENTS_ENABLED=True,
+                **incomplete,
+            )
+        except ValidationError as exc:
+            assert missing_name in str(exc)
+        else:
+            raise AssertionError(
+                f"Expected validation to reject missing {missing_name}"
+            )
+
+
+def test_payments_enabled_rejects_blank_razorpay_secrets():
+    with pytest.raises(ValidationError) as exc_info:
+        Settings(
+            _env_file=None,
+            PAYMENTS_ENABLED=True,
+            RAZORPAY_KEY_ID="rzp_test_example",
+            RAZORPAY_KEY_SECRET="test_secret_value",
+            RAZORPAY_WEBHOOK_SECRET="   ",
+        )
+
+    assert "RAZORPAY_WEBHOOK_SECRET" in str(exc_info.value)
+
+
+def test_payments_enabled_accepts_all_razorpay_secrets():
+    cfg = Settings(
+        _env_file=None,
+        PAYMENTS_ENABLED=True,
+        RAZORPAY_KEY_ID="rzp_test_example",
+        RAZORPAY_KEY_SECRET="test_secret_value",
+        RAZORPAY_WEBHOOK_SECRET="webhook_secret_value",
+    )
+
+    assert cfg.PAYMENTS_ENABLED is True

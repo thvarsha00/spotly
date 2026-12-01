@@ -1,4 +1,4 @@
-
+﻿
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List, Optional
@@ -26,7 +26,7 @@ class Event(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('draft', 'published')",
+            "status IN ('draft', 'pending_review', 'published', 'rejected')",
             name="valid_event_status",
         ),
     )
@@ -78,6 +78,27 @@ class Event(Base):
         index=True,
     )
 
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    reviewed_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    review_note: Mapped[Optional[str]] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -88,6 +109,12 @@ class Event(Base):
     organizer: Mapped[Optional["User"]] = relationship(
         "User",
         back_populates="events",
+        foreign_keys=[organizer_id],
+    )
+
+    reviewer: Mapped[Optional["User"]] = relationship(
+        "User",
+        foreign_keys=[reviewed_by],
     )
 
     ticket_types: Mapped[List["TicketType"]] = relationship(
@@ -95,3 +122,4 @@ class Event(Base):
         back_populates="event",
         passive_deletes="all",
     )
+

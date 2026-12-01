@@ -550,3 +550,55 @@ def test_jwt_with_malformed_uuid_subject_returns_401():
     resp = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert resp.status_code == 401
     assert "Invalid token payload" in resp.json()["detail"]
+
+def test_successful_organizer_registration():
+    """Organizer registration persists the organizer role and returns it."""
+    email = make_test_email("organizer")
+    password = "OrganizerPassword123!"
+
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": email,
+            "password": password,
+            "role": "organizer",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["email"] == email
+    assert response.json()["role"] == "organizer"
+
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email))
+        assert user is not None
+        assert user.role == "organizer"
+
+    login_response = client.post(
+        "/auth/login",
+        json={"email": email, "password": password},
+    )
+    assert login_response.status_code == 200
+
+    me_response = client.get(
+        "/auth/me",
+        headers={
+            "Authorization": f"Bearer {login_response.json()['access_token']}"
+        },
+    )
+    assert me_response.status_code == 200
+    assert me_response.json()["role"] == "organizer"
+
+
+def test_registration_rejects_unsupported_role():
+    """Registration rejects roles other than customer and organizer."""
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": make_test_email("invalid_role"),
+            "password": "ValidPassword123!",
+            "role": "superuser",
+        },
+    )
+
+    assert response.status_code == 422

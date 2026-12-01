@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     MAX_QTY: int = 10
     SWEEP_INTERVAL_SECONDS: int = 10
 
+    PAYMENTS_ENABLED: bool = False
+    RAZORPAY_KEY_ID: str | None = None
+    RAZORPAY_KEY_SECRET: str | None = None
+    RAZORPAY_WEBHOOK_SECRET: str | None = None
+
     CORS_ORIGINS: List[str] = ["http://localhost:5173"]
 
     @model_validator(mode="after")
@@ -71,6 +76,23 @@ class Settings(BaseSettings):
                         )
                     ],
                 )
+        if self.PAYMENTS_ENABLED:
+            razorpay_secrets = {
+                "RAZORPAY_KEY_ID": self.RAZORPAY_KEY_ID,
+                "RAZORPAY_KEY_SECRET": self.RAZORPAY_KEY_SECRET,
+                "RAZORPAY_WEBHOOK_SECRET": self.RAZORPAY_WEBHOOK_SECRET,
+            }
+            missing_secrets = [
+                name
+                for name, value in razorpay_secrets.items()
+                if not value or not value.strip()
+            ]
+            if missing_secrets:
+                raise ValueError(
+                    "The following Razorpay settings are required when "
+                    "PAYMENTS_ENABLED=True: " + ", ".join(missing_secrets)
+                )
+
         return self
 
 

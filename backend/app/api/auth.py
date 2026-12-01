@@ -18,15 +18,16 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Register new customer",
+    summary="Register a new customer or organizer",
 )
 def register(
     req: RegisterRequest,
     db: Annotated[Session, Depends(get_db)],
 ):
     """
-    Register a new customer account.
-    Always assigns the 'customer' role on the server.
+    Register a customer or organizer account.
+    The schema permits only customer and organizer roles; admin registration is forbidden.
+    Defaults to customer when no role is supplied.
     Rejects duplicate email addresses with HTTP 409 Conflict.
     Handles concurrent race conditions via PostgreSQL unique constraint with safe rollback.
     Never returns password hashes.
@@ -42,7 +43,7 @@ def register(
     new_user = User(
         email=req.email,
         password_hash=hash_password(req.password),
-        role="customer",  # Server-enforced role
+        role=req.role,  # Only customer/organizer accepted by the schema
     )
     db.add(new_user)
     try:
