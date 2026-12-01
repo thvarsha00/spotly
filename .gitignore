@@ -74,3 +74,17 @@ Desktop.ini
 *.db
 pgdata/
 postgres_data/
+
+*.zip
+spotly-*-backup*/
+booking-integration-backup/
+booking-integration-backup/
+*.before-*
+*.bak
+*.damaged-*
+*.backup-*
+*.backup.md
+frontend/phase1-theme-backup/
+PROMPTS_phase8b_append.md
+*_INTEGRATION*.txt
+*_INTEGRATION*.txt
