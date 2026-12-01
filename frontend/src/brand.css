@@ -1,0 +1,142 @@
+﻿
+/* =====================================================
+   SPOTLY — OFFICIAL BRAND DESIGN SYSTEM
+   ===================================================== */
+
+:root {
+  /* Brand palette */
+  --spotly-pink: #F2055D;
+  --spotly-crimson: #A7033F;
+  --spotly-midnight: #00040D;
+  --spotly-navy: #011641;
+  --spotly-blue: #0B4A9A;
+  --spotly-off-white: #F4F6FB;
+  --spotly-white: #FFFFFF;
+  --spotly-pink-light: #FF4D8D;
+
+  /* Text */
+  --spotly-text: #00040D;
+  --spotly-muted: #414B5C;
+  --spotly-text-on-dark: #FFFFFF;
+  --spotly-link: #0B4A9A;
+
+  /* Surfaces */
+  --spotly-page: #F4F6FB;
+  --spotly-surface: #FFFFFF;
+  --spotly-border: #D8DFEA;
+  --spotly-border-strong: #AAB6C8;
+
+  /* Typography */
+  --spotly-font-heading: 'Manrope', sans-serif;
+  --spotly-font-body: 'Plus Jakarta Sans', sans-serif;
+
+  /* Shape */
+  --spotly-radius-sm: 10px;
+  --spotly-radius-md: 16px;
+  --spotly-radius-lg: 24px;
+  --spotly-radius-xl: 32px;
+
+  /* Shadows */
+  --spotly-shadow-sm: 0 4px 14px rgba(0, 4, 13, 0.06);
+  --spotly-shadow-md: 0 12px 32px rgba(0, 4, 13, 0.10);
+  --spotly-shadow-lg: 0 24px 56px rgba(0, 4, 13, 0.16);
+
+  --spotly-container: 1240px;
+  --spotly-transition: 180ms ease;
+
+  /* Compatibility aliases for existing components */
+  --spotly-evergreen: #011641;
+  --spotly-indigo: #011641;
+  --spotly-sapphire: #0B4A9A;
+  --spotly-cyan: #0B4A9A;
+  --spotly-frozen: #F4F6FB;
+  --spotly-cream: #F4F6FB;
+  --spotly-warm-white: #FFFFFF;
+  --spotly-beige: #F4F6FB;
+  --spotly-beige-soft: #FFFFFF;
+  --spotly-ink: #00040D;
+  --spotly-lime: #F2055D;
+  --spotly-yellow: #F4F6FB;
+  --spotly-blue-dark: #011641;
+  --spotly-blue-soft: #F4F6FB;
+  --spotly-coral: #F2055D;
+  --spotly-coral-dark: #A7033F;
+  --spotly-line: #D8DFEA;
+
+  /* Homepage compatibility tokens */
+  --home-evergreen: #011641;
+  --home-indigo: #00040D;
+  --home-sapphire: #0B4A9A;
+  --home-cyan: #0B4A9A;
+  --home-frozen: #F4F6FB;
+  --home-white: #FFFFFF;
+  --home-surface: #FFFFFF;
+  --home-text: #00040D;
+  --home-muted: #414B5C;
+  --home-border: #D8DFEA;
+  --home-shadow: 0 12px 32px rgba(0, 4, 13, 0.10);
+}
+
+/* Base page */
+html {
+  background: var(--spotly-page);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--spotly-text);
+  background: var(--spotly-page);
+  font-family: var(--spotly-font-body);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Shared typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--spotly-text);
+  font-family: var(--spotly-font-heading);
+  letter-spacing: normal;
+}
+
+p,
+li,
+label,
+input,
+select,
+textarea {
+  font-family: var(--spotly-font-body);
+}
+
+/* Links */
+a {
+  color: var(--spotly-link);
+}
+
+/* Accessible keyboard focus */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--spotly-blue);
+  outline-offset: 3px;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
