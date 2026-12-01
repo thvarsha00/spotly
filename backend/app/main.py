@@ -32,6 +32,7 @@ if settings.CORS_ORIGINS:
 
 app.include_router(auth_router)
 app.include_router(events_router)
+app.include_router(events_router)
 app.include_router(admin_router)
 app.include_router(bookings_router)
 app.include_router(booking_account_router)

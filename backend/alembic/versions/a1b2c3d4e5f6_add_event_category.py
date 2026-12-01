@@ -52,6 +52,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_constraint('ck_events_valid_event_category', 'events', type_='check')
+    op.drop_constraint('valid_event_category', 'events', type_='check')
     op.drop_index('ix_events_category', table_name='events')
     op.drop_column('events', 'category')

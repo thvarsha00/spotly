@@ -44,6 +44,7 @@ type BookingPanelProps = {
   authToken: string
   onRequestAuth: () => void
   onSignedOut: () => void
+  onInventoryChanged?: () => void
 }
 
 const TOKEN_KEY = 'spotly_access_token'
@@ -115,6 +116,7 @@ export default function BookingPanel({
   authToken,
   onRequestAuth,
   onSignedOut,
+  onInventoryChanged,
 }: BookingPanelProps) {
   const holdStorageKey = `${HOLD_KEY}:${eventId}`
 
@@ -186,6 +188,7 @@ export default function BookingPanel({
 
       if (seconds <= 0) {
         setActiveHold(null)
+      onInventoryChanged?.()
         sessionStorage.removeItem(holdStorageKey)
         sessionStorage.removeItem(
           `${IDEMPOTENCY_KEY_PREFIX}:${activeHold.id}`,
@@ -229,6 +232,7 @@ export default function BookingPanel({
       )
 
       setActiveHold(response.data)
+      onInventoryChanged?.()
       sessionStorage.setItem(
         holdStorageKey,
         JSON.stringify(response.data),
@@ -279,6 +283,7 @@ export default function BookingPanel({
 
       setBooking(response.data)
       setActiveHold(null)
+      onInventoryChanged?.()
 
       sessionStorage.removeItem(holdStorageKey)
       sessionStorage.removeItem(
@@ -293,6 +298,7 @@ export default function BookingPanel({
         err.response?.data?.detail === 'Hold has expired'
       ) {
         setActiveHold(null)
+      onInventoryChanged?.()
 
         sessionStorage.removeItem(holdStorageKey)
         sessionStorage.removeItem(
@@ -338,6 +344,7 @@ export default function BookingPanel({
       )
 
       setActiveHold(null)
+      onInventoryChanged?.()
       sessionStorage.removeItem(holdStorageKey)
 
       setNotice(
@@ -349,6 +356,7 @@ export default function BookingPanel({
         err.response?.status === 409
       ) {
         setActiveHold(null)
+      onInventoryChanged?.()
         sessionStorage.removeItem(holdStorageKey)
         sessionStorage.removeItem(
           `${IDEMPOTENCY_KEY_PREFIX}:${activeHold.id}`,

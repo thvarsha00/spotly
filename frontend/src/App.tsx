@@ -1,14 +1,28 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import {
-  ArrowRight,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom'
+import {
   ArrowLeft,
+  ArrowRight,
   CalendarDays,
-  Heart,
-  MapPin,
-  RefreshCw,
   Clock3,
+  Heart,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  RefreshCw,
   Ticket,
+  UserPlus,
+  X,
 } from 'lucide-react'
 import './App.css'
 import BookingPanel from './components/BookingPanel'
@@ -50,24 +64,25 @@ type EventListResponse = {
 const getEventImage = (event: Event): string => {
   const title = event.title.toLowerCase()
 
-  if (title.includes("music")) {
-    return "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1000&auto=format&fit=crop&q=85"
+  if (title.includes('music')) {
+    return 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=1000&auto=format&fit=crop&q=85'
   }
 
-  if (title.includes("tech")) {
-    return "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1000&auto=format&fit=crop&q=85"
+  if (title.includes('tech')) {
+    return 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1000&auto=format&fit=crop&q=85'
   }
 
-  if (title.includes("comedy")) {
-    return "https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=1000&auto=format&fit=crop&q=85"
+  if (title.includes('comedy')) {
+    return 'https://images.unsplash.com/photo-1585699324551-f6c309eedeca?w=1000&auto=format&fit=crop&q=85'
   }
 
-  if (title.includes("canvas") || title.includes("art")) {
-    return "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1000&auto=format&fit=crop&q=85"
+  if (title.includes('canvas') || title.includes('art')) {
+    return 'https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=1000&auto=format&fit=crop&q=85'
   }
 
-  return "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000&auto=format&fit=crop&q=85"
+  return 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000&auto=format&fit=crop&q=85'
 }
+
 const formatPrice = (pricePaise: number) =>
   `₹${(pricePaise / 100).toLocaleString('en-IN', {
     maximumFractionDigits: 2,
@@ -113,24 +128,99 @@ const getStartingPrice = (event: Event): number | null => {
   return Math.min(...availableTiers.map((tier) => tier.price_paise))
 }
 
-function EventDetails({
-  event,
-  onBack,
+function EventDetailsRoute({
+  events,
   authToken,
+  onRefreshEvent,
   onRequestAuth,
   onSignedOut,
 }: {
-  event: Event
-  onBack: () => void
+  events: Event[]
   authToken: string
+  onRefreshEvent: (eventId: string) => Promise<Event | null>
   onRequestAuth: () => void
   onSignedOut: () => void
 }) {
+  const { eventId } = useParams<{ eventId: string }>()
+  const navigate = useNavigate()
+  const [directEvent, setDirectEvent] = useState<Event | null>(null)
+  const [fetching, setFetching] = useState(false)
+  const [notFound, setNotFound] = useState(false)
+
+  const cachedEvent = useMemo(
+    () => events.find((e) => e.id === eventId) ?? null,
+    [events, eventId],
+  )
+
+  const event = cachedEvent ?? directEvent
+
+  useEffect(() => {
+    if (!eventId) return
+    let active = true
+
+    const load = async () => {
+      if (!cachedEvent) setFetching(true)
+      const fresh = await onRefreshEvent(eventId)
+      if (!active) return
+      if (fresh) {
+        setDirectEvent(fresh)
+        setNotFound(false)
+      } else if (!cachedEvent) {
+        setNotFound(true)
+      }
+      setFetching(false)
+    }
+
+    void load()
+
+    // Modest 15s polling while event details page is open
+    const interval = window.setInterval(() => {
+      void onRefreshEvent(eventId)
+    }, 15000)
+
+    return () => {
+      active = false
+      window.clearInterval(interval)
+    }
+  }, [eventId, cachedEvent, onRefreshEvent])
+
+  if (fetching && !event) {
+    return (
+      <main className="mx-auto min-h-[75vh] max-w-[1280px] px-5 py-16 text-center sm:px-8">
+        <RefreshCw size={30} className="mx-auto animate-spin text-[#D7FF00]" />
+        <h1 className="mt-4 font-editorial text-4xl text-[#F7F7F4]">
+          LOADING EVENT
+        </h1>
+      </main>
+    )
+  }
+
+  if (notFound || !event) {
+    return (
+      <main className="mx-auto min-h-[75vh] max-w-[1280px] px-5 py-20 text-center sm:px-8">
+        <p className="section-eyebrow">404</p>
+        <h1 className="mt-2 font-editorial text-5xl text-[#F7F7F4]">
+          EVENT NOT FOUND
+        </h1>
+        <p className="mt-3 text-sm text-[#A3A3A0]">
+          This event may have been removed or is not currently published.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#050505] hover:bg-[#E4FF4D]"
+        >
+          <ArrowLeft size={15} /> Back to Discover
+        </button>
+      </main>
+    )
+  }
+
   return (
     <main className="mx-auto min-h-[75vh] max-w-[1280px] px-5 py-8 sm:px-8 sm:py-12">
       <button
         type="button"
-        onClick={onBack}
+        onClick={() => navigate(-1)}
         className="mb-7 inline-flex items-center gap-2 rounded-lg border border-[rgba(247,247,244,0.16)] bg-[#131313] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7F7F4] transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
       >
         <ArrowLeft size={16} />
@@ -154,7 +244,7 @@ function EventDetails({
 
             <div className="relative z-10">
               <span className="inline-flex rounded bg-[#D7FF00] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#050505]">
-                LIVE EVENT
+                {event.category ?? 'LIVE EVENT'}
               </span>
               <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#F7F7F4]">
                 <MapPin size={15} className="text-[#D7FF00]" />
@@ -235,6 +325,9 @@ function EventDetails({
           authToken={authToken}
           onRequestAuth={onRequestAuth}
           onSignedOut={onSignedOut}
+          onInventoryChanged={() => {
+            void onRefreshEvent(event.id)
+          }}
         />
       </div>
     </main>
@@ -242,10 +335,14 @@ function EventDetails({
 }
 
 function App() {
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const [events, setEvents] = useState<Event[]>([])
   const [totalEvents, setTotalEvents] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [locationQuery, setLocationQuery] = useState('')
@@ -254,9 +351,7 @@ function App() {
     try {
       const stored = localStorage.getItem('spotly_saved_events')
       if (!stored) return []
-
       const parsed: unknown = JSON.parse(stored)
-
       return Array.isArray(parsed)
         ? parsed.filter((id): id is string => typeof id === 'string')
         : []
@@ -264,67 +359,31 @@ function App() {
       return []
     }
   })
-  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
-  const [showOrganizerPortal, setShowOrganizerPortal] = useState(false)
-  const [showSavedEvents, setShowSavedEvents] = useState(false)
-  const [showMyBookings, setShowMyBookings] = useState(false)
-  const [authIntent, setAuthIntent] = useState<'customer' | 'organizer' | null>(null)
+
   const [authToken, setAuthToken] = useState(
     () => localStorage.getItem('spotly_access_token') ?? '',
   )
 
-  const requestAuth = (role: 'customer' | 'organizer') => {
-    setShowOrganizerPortal(false)
-    setShowSavedEvents(false)
-    setShowMyBookings(false)
-    setAuthIntent(role)
-  }
-
-  const handleAuthenticated = (token: string, role: string) => {
-    setAuthToken(token)
-    setAuthIntent(null)
-
-    if (role === 'organizer' || role === 'admin') {
-      setSelectedEvent(null)
-      setShowSavedEvents(false)
-      setShowMyBookings(false)
-      setShowOrganizerPortal(true)
-      return
-    }
-
-    setShowOrganizerPortal(false)
-    setShowSavedEvents(false)
-  }
-
-  const handleSignedOut = () => {
-    localStorage.removeItem('spotly_access_token')
-    setAuthToken('')
-    setShowMyBookings(false)
-    setAuthIntent('customer')
-  }
   useEffect(() => {
     try {
       localStorage.setItem('spotly_saved_events', JSON.stringify(savedEvents))
     } catch {
-      // Saved events remain available for this session if storage is unavailable.
+      // ignore storage errors
     }
   }, [savedEvents])
 
-  const fetchEvents = async () => {
+  const fetchEvents = useCallback(async () => {
     try {
       const response = await axios.get<EventListResponse>(
         `${API_BASE_URL}/events`,
         {
-          params: {
-            limit: 100,
-            offset: 0,
-          },
+          params: { limit: 100, offset: 0 },
           timeout: 10000,
         },
       )
-
       setEvents(response.data.items)
       setTotalEvents(response.data.total)
+      setError(null)
     } catch (err) {
       if (axios.isAxiosError(err)) {
         if (err.code === 'ECONNABORTED') {
@@ -341,22 +400,65 @@ function App() {
       } else {
         setError('Something went wrong while loading events.')
       }
-
       setEvents([])
       setTotalEvents(0)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  const refreshEventById = useCallback(async (eventId: string): Promise<Event | null> => {
+    try {
+      const response = await axios.get<Event>(
+        `${API_BASE_URL}/events/${eventId}`,
+        { timeout: 10000 },
+      )
+      const freshEvent = response.data
+      setEvents((prev) => {
+        const exists = prev.some((e) => e.id === freshEvent.id)
+        if (!exists) return [...prev, freshEvent]
+        return prev.map((e) => (e.id === freshEvent.id ? freshEvent : e))
+      })
+      return freshEvent
+    } catch {
+      return null
+    }
+  }, [])
 
   useEffect(() => {
     void fetchEvents()
-  }, [])
+  }, [fetchEvents])
+
+  // Handle hash scrolling after navigating to `/`
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash) {
+      const targetId = location.hash.slice(1)
+      window.setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' })
+      }, 60)
+    }
+  }, [location.pathname, location.hash])
 
   const refreshEvents = () => {
     setLoading(true)
     setError(null)
     void fetchEvents()
+  }
+
+  const handleAuthenticated = (token: string, role: string) => {
+    setAuthToken(token)
+    if (role === 'organizer' || role === 'admin') {
+      navigate('/organizer')
+      return
+    }
+    navigate('/')
+  }
+
+  const handleSignedOut = () => {
+    localStorage.removeItem('spotly_access_token')
+    setAuthToken('')
+    setMobileMenuOpen(false)
+    navigate('/login')
   }
 
   const cities = useMemo(
@@ -366,7 +468,7 @@ function App() {
 
   const filteredEvents = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    const location = locationQuery.trim().toLowerCase()
+    const loc = locationQuery.trim().toLowerCase()
 
     return events.filter((event) => {
       const matchesSearch =
@@ -377,9 +479,9 @@ function App() {
         event.city.toLowerCase().includes(query)
 
       const matchesLocation =
-        !location ||
-        event.city.toLowerCase().includes(location) ||
-        event.venue.toLowerCase().includes(location)
+        !loc ||
+        event.city.toLowerCase().includes(loc) ||
+        event.venue.toLowerCase().includes(loc)
 
       const matchesCity =
         selectedCity === 'All cities' || event.city === selectedCity
@@ -401,346 +503,480 @@ function App() {
     )
   }
 
-  const scrollToEvents = () => {
-    document.getElementById('home-events')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   const clearFilters = () => {
     setSearchQuery('')
     setLocationQuery('')
     setSelectedCity('All cities')
   }
 
+  const navigateToHomeSection = (sectionId?: string) => {
+    setMobileMenuOpen(false)
+    if (sectionId) {
+      navigate(`/#${sectionId}`)
+      if (location.pathname === '/') {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+      }
+    } else {
+      navigate('/')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#050505] text-[#F7F7F4]">
       <header className="spotly-site-header sticky top-0 z-50 border-b">
-        <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault()
-              setSelectedEvent(null)
-              setShowOrganizerPortal(false)
-              setShowSavedEvents(false)
-              setShowMyBookings(false)
-              setAuthIntent(null)
-            }}
+        <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-4 sm:px-8">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2.5"
             aria-label="Spotly home"
           >
             <SpotlyLogo size="md" />
-          </a>
+          </Link>
 
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="#home-events" className="spotly-nav-link spotly-nav-link-active">
-              Discover
-            </a>
-            <a href="#cities" className="spotly-nav-link">
-              Cities
-            </a>
-            <a href="#about" className="spotly-nav-link">
-              About
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
+          <nav className="hidden items-center gap-7 lg:flex">
             <button
               type="button"
-              onClick={scrollToEvents}
-              className="spotly-header-btn hidden rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider sm:block"
+              onClick={() => navigateToHomeSection()}
+              className={`spotly-nav-link ${
+                location.pathname === '/' && !location.hash
+                  ? 'spotly-nav-link-active'
+                  : ''
+              }`}
+            >
+              Discover
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHomeSection('home-events')}
+              className="spotly-nav-link"
             >
               Explore
             </button>
             <button
               type="button"
-              onClick={() => {
-                setSelectedEvent(null)
-                setShowOrganizerPortal(false)
-                setShowMyBookings(false)
-                setShowSavedEvents(true)
-              }}
+              onClick={() => navigateToHomeSection('cities')}
+              className="spotly-nav-link"
+            >
+              Cities
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHomeSection('about')}
+              className="spotly-nav-link"
+            >
+              About
+            </button>
+          </nav>
+
+          <div className="hidden items-center gap-2.5 md:flex">
+            <Link
+              to="/saved"
               aria-label={`View ${savedEventItems.length} saved events`}
               className="spotly-header-btn inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
             >
               <Heart size={15} />
-              <span className="hidden sm:inline">Saved</span>
+              <span>Saved</span>
               {savedEventItems.length > 0 && (
                 <span className="flex h-5 min-w-5 items-center justify-center rounded bg-[#D7FF00] px-1.5 text-[10px] font-extrabold text-[#050505]">
                   {savedEventItems.length}
                 </span>
               )}
-            </button>
+            </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (!authToken) {
-                  requestAuth('customer')
-                  return
-                }
-                setSelectedEvent(null)
-                setShowOrganizerPortal(false)
-                setShowSavedEvents(false)
-                setShowMyBookings(true)
-              }}
+            <Link
+              to={authToken ? '/bookings' : '/login'}
               className="spotly-header-btn inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
             >
               <Ticket size={15} />
-              <span className="hidden sm:inline">My bookings</span>
-            </button>
+              <span>My bookings</span>
+            </Link>
 
-            <button
-              type="button"
-              onClick={() => requestAuth('organizer')}
-              className="spotly-header-cta inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs"
+            <Link
+              to="/organizer"
+              className="spotly-header-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
             >
-              Host <ArrowRight size={14} />
-            </button>
+              Host
+            </Link>
+
+            {authToken ? (
+              <button
+                type="button"
+                onClick={handleSignedOut}
+                className="spotly-header-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#F000A8]"
+              >
+                <LogOut size={14} />
+                Log out
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="spotly-header-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
+                >
+                  <LogIn size={14} />
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="spotly-header-cta inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs"
+                >
+                  <UserPlus size={14} />
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="spotly-header-btn inline-flex h-10 w-10 items-center justify-center rounded-lg md:hidden"
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
+
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[rgba(247,247,244,0.12)] bg-[#131313] px-5 py-4 md:hidden">
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => navigateToHomeSection()}
+                className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                Discover
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToHomeSection('home-events')}
+                className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                Explore events
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateToHomeSection('cities')}
+                className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                Cities
+              </button>
+              <Link
+                to="/saved"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                Saved ({savedEventItems.length})
+              </Link>
+              <Link
+                to={authToken ? '/bookings' : '/login'}
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                My bookings
+              </Link>
+              <Link
+                to="/organizer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+              >
+                Host an event
+              </Link>
+              {authToken ? (
+                <button
+                  type="button"
+                  onClick={handleSignedOut}
+                  className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F000A8] hover:bg-[#1C1B1B]"
+                >
+                  Log out
+                </button>
+              ) : (
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="spotly-header-btn rounded-lg py-2.5 text-center text-xs font-bold uppercase tracking-wider"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="spotly-header-cta rounded-lg py-2.5 text-center text-xs"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
-      {showOrganizerPortal ? (
-        <OrganizerPortal
-          apiBaseUrl={API_BASE_URL}
-          onBack={() => setShowOrganizerPortal(false)}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <HomePage
+              events={events}
+              filteredEvents={filteredEvents}
+              cities={cities}
+              totalEvents={totalEvents}
+              loading={loading}
+              error={error}
+              searchQuery={searchQuery}
+              locationQuery={locationQuery}
+              selectedCity={selectedCity}
+              savedEventIds={savedEvents}
+              onSearchChange={setSearchQuery}
+              onLocationChange={setLocationQuery}
+              onCityChange={setSelectedCity}
+              onToggleSaved={toggleSaved}
+              onOpenEvent={(event) => navigate(`/events/${event.id}`)}
+              onClearFilters={clearFilters}
+              onRefresh={refreshEvents}
+              onHostEvent={() => navigate('/organizer')}
+            />
+          }
         />
-      ) : selectedEvent ? (
-        <>
-          <div className={authIntent ? 'hidden' : ''}>
-            <EventDetails
-              event={selectedEvent}
-              onBack={() => setSelectedEvent(null)}
+
+        <Route
+          path="/events/:eventId"
+          element={
+            <EventDetailsRoute
+              events={events}
               authToken={authToken}
-              onRequestAuth={() => requestAuth('customer')}
+              onRefreshEvent={refreshEventById}
+              onRequestAuth={() => navigate('/login')}
               onSignedOut={handleSignedOut}
             />
-          </div>
-
-          {authIntent && (
-            <AuthPage
-              apiBaseUrl={API_BASE_URL}
-              initialRole={authIntent}
-              onBack={() => setAuthIntent(null)}
-              onAuthenticated={handleAuthenticated}
-            />
-          )}
-        </>
-      ) : authIntent ? (
-        <AuthPage
-          apiBaseUrl={API_BASE_URL}
-          initialRole={authIntent}
-          onBack={() => setAuthIntent(null)}
-          onAuthenticated={handleAuthenticated}
+          }
         />
-      ) : showSavedEvents ? (
-        <main className="min-h-[70vh] bg-[#050505]">
-          <section className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 sm:py-16">
 
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-              <div>
-                <p className="section-eyebrow">YOUR COLLECTION</p>
-                <h1 className="section-title mt-2">SAVED EVENTS</h1>
-                <p className="mt-3 text-sm text-[#A3A3A0]">
-                  The experiences you want to come back to.
-                </p>
-              </div>
+        <Route
+          path="/saved"
+          element={
+            <main className="min-h-[70vh] bg-[#050505]">
+              <section className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 sm:py-16">
+                <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+                  <div>
+                    <p className="section-eyebrow">YOUR COLLECTION</p>
+                    <h1 className="section-title mt-2">SAVED EVENTS</h1>
+                    <p className="mt-3 text-sm text-[#A3A3A0]">
+                      The experiences you want to come back to.
+                    </p>
+                  </div>
 
-              <div className="flex items-center gap-3">
-                <span className="rounded bg-[#131313] border border-[rgba(247,247,244,0.16)] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#D7FF00]">
-                  {savedEventItems.length} saved
-                </span>
+                  <div className="flex items-center gap-3">
+                    <span className="rounded border border-[rgba(247,247,244,0.16)] bg-[#131313] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#D7FF00]">
+                      {savedEventItems.length} saved
+                    </span>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSavedEvents(false)
-                    clearFilters()
-                  }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050505] transition hover:bg-[#E4FF4D]"
-                >
-                  Discover events <ArrowRight size={15} />
-                </button>
-              </div>
-            </div>
-
-            {loading ? (
-              <div className="rounded-xl border border-[#e7edf6] bg-white px-6 py-20 text-center">
-                <RefreshCw size={30} className="mx-auto animate-spin text-[#3979ec]" />
-                <h2 className="mt-4 text-lg font-bold text-[#203b65]">
-                  Loading your collection
-                </h2>
-                <p className="mt-2 text-sm text-[#8192a9]">
-                  Finding your saved events...
-                </p>
-              </div>
-            ) : error ? (
-              <div className="rounded-xl border border-[#f1dada] bg-white px-6 py-16 text-center">
-                <RefreshCw size={28} className="mx-auto text-[#d45b5b]" />
-                <h2 className="mt-4 text-lg font-bold text-[#203b65]">
-                  Couldn't load your saved events
-                </h2>
-                <p className="mt-2 text-sm text-[#8192a9]">
-                  {error}
-                </p>
-                <button
-                  type="button"
-                  onClick={refreshEvents}
-                  className="mt-5 rounded-lg bg-[#2864dc] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1f55c2]"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : savedEventItems.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {savedEventItems.map((event) => {
-                  const dateParts = getDateParts(event.starts_at)
-                  const startingPrice = getStartingPrice(event)
-
-                  return (
-                    <article key={event.id} className="event-card group">
-                      <div className="event-image-wrap">
-                        <img
-                          src={getEventImage(event)}
-                          alt={event.title}
-                          className="event-image"
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null
-                            e.currentTarget.src =
-                              "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000&auto=format&fit=crop&q=85"
-                          }}
-                        />
-
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#193b70]/45 to-transparent pointer-events-none" />
-
-                        <span className="event-category">EVENT</span>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleSaved(event.id)}
-                          aria-label="Remove from saved events"
-                          aria-pressed="true"
-                          className="save-button save-button-active"
-                        >
-                          <Heart size={18} fill="currentColor" />
-                        </button>
-
-                        <div className="event-date-badge">
-                          <strong>{dateParts.day}</strong>
-                          <span>{dateParts.month}</span>
-                        </div>
-                      </div>
-
-                      <div className="p-5">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#7990ae]">
-                          <CalendarDays size={14} className="text-[#4380e8]" />
-                          {formatEventDate(event.starts_at)}
-                        </div>
-
-                        <h2 className="mt-3 text-xl font-bold tracking-tight text-[#203b65] transition group-hover:text-[#3979ec]">
-                          {event.title}
-                        </h2>
-
-                        <div className="mt-3 space-y-2 text-sm text-[#8091a8]">
-                          <div className="flex items-start gap-2">
-                            <MapPin size={15} className="mt-0.5 shrink-0 text-[#4380e8]" />
-                            <span>{event.venue}, {event.city}</span>
-                          </div>
-
-                          <div className="flex items-center gap-2">
-                            <Clock3 size={15} className="shrink-0 text-[#4380e8]" />
-                            <span>{formatEventTime(event.starts_at)} IST</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-5 flex items-center justify-between border-t border-[#edf1f6] pt-4">
-                          <div>
-                            <span className="text-[11px] font-medium text-[#92a0b2]">
-                              {startingPrice === null ? 'Ticket status' : 'Starting from'}
-                            </span>
-                            <p className="mt-0.5 text-lg font-extrabold text-[#203b65]">
-                              {startingPrice === null ? 'Sold out' : formatPrice(startingPrice)}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedEvent(event)}
-                            className="inline-flex items-center gap-2 rounded-lg bg-[#edf4ff] px-4 py-2.5 text-xs font-bold text-[#3473df] transition hover:bg-[#dceaff]"
-                          >
-                            View details <ArrowRight size={14} />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-dashed border-[#cfdbec] bg-white px-6 py-20 text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#edf4ff] text-[#3973d9]">
-                  <Heart size={28} />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearFilters()
+                        navigate('/')
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050505] transition hover:bg-[#E4FF4D]"
+                    >
+                      Discover events <ArrowRight size={15} />
+                    </button>
+                  </div>
                 </div>
 
-                <h2 className="mt-5 text-xl font-bold text-[#203b65]">
-                  Your collection is waiting
-                </h2>
+                {savedEventItems.length > 0 ? (
+                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {savedEventItems.map((event) => {
+                      const dateParts = getDateParts(event.starts_at)
+                      const startingPrice = getStartingPrice(event)
 
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#8192a9]">
-                  You haven't saved any events yet. Explore Spotly and tap the heart on an event you love.
-                </p>
+                      return (
+                        <article key={event.id} className="event-card group">
+                          <div className="event-image-wrap">
+                            <img
+                              src={getEventImage(event)}
+                              alt={event.title}
+                              className="event-image"
+                              loading="lazy"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/85 to-transparent" />
+                            <span className="event-category">
+                              {event.category ?? 'EVENT'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => toggleSaved(event.id)}
+                              aria-label="Remove from saved events"
+                              aria-pressed="true"
+                              className="save-button save-button-active"
+                            >
+                              <Heart size={16} fill="currentColor" />
+                            </button>
+                            <div className="event-date-badge">
+                              <strong>{dateParts.day}</strong>
+                              <span>{dateParts.month}</span>
+                            </div>
+                          </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowSavedEvents(false)
-                    clearFilters()
-                  }}
-                  className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#2864DC] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1E51B8]"
-                >
-                  Explore events <ArrowRight size={16} />
-                </button>
-              </div>
-            )}
-          </section>
-        </main>
-      ) : showMyBookings ? (
-        <MyBookings
-          apiBaseUrl={API_BASE_URL}
-          token={authToken}
-          onBack={() => setShowMyBookings(false)}
-          onSignedOut={handleSignedOut}
+                          <div className="p-5">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-[#D7FF00]">
+                              <CalendarDays size={14} />
+                              {formatEventDate(event.starts_at)}
+                            </div>
+
+                            <h2 className="mt-3 font-editorial text-3xl tracking-wide text-[#F7F7F4] transition group-hover:text-[#D7FF00]">
+                              {event.title}
+                            </h2>
+
+                            <div className="mt-3 space-y-2 text-sm text-[#A3A3A0]">
+                              <div className="flex items-start gap-2">
+                                <MapPin size={15} className="mt-0.5 shrink-0" />
+                                <span>
+                                  {event.venue}, {event.city}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Clock3 size={15} className="shrink-0" />
+                                <span>{formatEventTime(event.starts_at)} IST</span>
+                              </div>
+                            </div>
+
+                            <div className="mt-5 flex items-center justify-between border-t border-[rgba(247,247,244,0.1)] pt-4">
+                              <div>
+                                <span className="text-[11px] font-medium uppercase tracking-wider text-[#A3A3A0]">
+                                  {startingPrice === null ? 'Status' : 'From'}
+                                </span>
+                                <p className="mt-0.5 text-lg font-extrabold text-[#F7F7F4]">
+                                  {startingPrice === null
+                                    ? 'Sold out'
+                                    : formatPrice(startingPrice)}
+                                </p>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/events/${event.id}`)}
+                                className="inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050505] transition hover:bg-[#E4FF4D]"
+                              >
+                                View details <ArrowRight size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-dashed border-[rgba(247,247,244,0.2)] bg-[#131313] px-6 py-20 text-center">
+                    <Heart size={30} className="mx-auto text-[#D7FF00]" />
+                    <h2 className="mt-5 font-editorial text-3xl text-[#F7F7F4]">
+                      YOUR COLLECTION IS WAITING
+                    </h2>
+                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#A3A3A0]">
+                      You haven't saved any events yet. Explore Spotly and tap
+                      the heart on an event you love.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/')}
+                      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#050505] transition hover:bg-[#E4FF4D]"
+                    >
+                      Explore events <ArrowRight size={16} />
+                    </button>
+                  </div>
+                )}
+              </section>
+            </main>
+          }
         />
-      ) : (
-        <HomePage
-          events={events}
-          filteredEvents={filteredEvents}
-          cities={cities}
-          totalEvents={totalEvents}
-          loading={loading}
-          error={error}
-          searchQuery={searchQuery}
-          locationQuery={locationQuery}
-          selectedCity={selectedCity}
-          savedEventIds={savedEvents}
-          onSearchChange={setSearchQuery}
-          onLocationChange={setLocationQuery}
-          onCityChange={setSelectedCity}
-          onToggleSaved={toggleSaved}
-          onOpenEvent={(event) => setSelectedEvent(event)}
-          onClearFilters={clearFilters}
-          onRefresh={refreshEvents}
-          onHostEvent={() => requestAuth('organizer')}
+
+        <Route
+          path="/bookings"
+          element={
+            authToken ? (
+              <MyBookings
+                apiBaseUrl={API_BASE_URL}
+                token={authToken}
+                onBack={() => navigate('/')}
+                onSignedOut={handleSignedOut}
+                onInventoryChanged={() => {
+                  void fetchEvents()
+                }}
+              />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
-      )}
+
+        <Route
+          path="/organizer"
+          element={
+            <OrganizerPortal
+              apiBaseUrl={API_BASE_URL}
+              onBack={() => navigate('/')}
+            />
+          }
+        />
+
+        <Route
+          path="/login"
+          element={
+            <AuthPage
+              apiBaseUrl={API_BASE_URL}
+              initialRole="customer"
+              initialMode="login"
+              onBack={() => navigate(-1)}
+              onAuthenticated={handleAuthenticated}
+            />
+          }
+        />
+
+        <Route
+          path="/signup"
+          element={
+            <AuthPage
+              apiBaseUrl={API_BASE_URL}
+              initialRole="customer"
+              initialMode="register"
+              onBack={() => navigate(-1)}
+              onAuthenticated={handleAuthenticated}
+            />
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            <main className="mx-auto min-h-[70vh] max-w-[1280px] px-5 py-20 text-center sm:px-8">
+              <p className="section-eyebrow">404</p>
+              <h1 className="mt-2 font-editorial text-5xl text-[#F7F7F4]">
+                PAGE NOT FOUND
+              </h1>
+              <p className="mt-3 text-sm text-[#A3A3A0]">
+                The page you requested does not exist.
+              </p>
+              <Link
+                to="/"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#050505] hover:bg-[#E4FF4D]"
+              >
+                Back to Discover <ArrowRight size={15} />
+              </Link>
+            </main>
+          }
+        />
+      </Routes>
 
       <footer id="about" className="border-t border-[rgba(247,247,244,0.12)] bg-[#050505]">
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-4">
           <div className="md:col-span-2">
-            <a href="#" className="inline-flex items-center gap-2.5" aria-label="Spotly home">
+            <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Spotly home">
               <SpotlyLogo size="sm" />
-            </a>
+            </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#A3A3A0]">
               Sonic Editorial event discovery and atomic ticket reservations across India.
             </p>
@@ -750,8 +986,21 @@ function App() {
               Platform
             </p>
             <ul className="mt-3 space-y-2 text-sm text-[#A3A3A0]">
-              <li><a href="#home-events" className="hover:text-[#F7F7F4]">Explore events</a></li>
-              <li><a href="#cities" className="hover:text-[#F7F7F4]">Cities</a></li>
+              <li>
+                <button type="button" onClick={() => navigateToHomeSection('home-events')} className="hover:text-[#F7F7F4]">
+                  Explore events
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => navigateToHomeSection('cities')} className="hover:text-[#F7F7F4]">
+                  Cities
+                </button>
+              </li>
+              <li>
+                <Link to="/bookings" className="hover:text-[#F7F7F4]">
+                  My bookings
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -769,16 +1018,3 @@ function App() {
 }
 
 export default App
-
-
-
-
-
-
-
-
-
-
-
-
-
