@@ -14,9 +14,9 @@ class TestSeedValidation(unittest.TestCase):
     def test_valid_existing_seed_data(self):
         """Verify that the official seed_data.json passes validation cleanly."""
         validated = validate_seed_data(VALID_FIXTURE)
-        self.assertEqual(len(validated), 4)
+        self.assertEqual(len(validated), 49)
         total_tiers = sum(len(e["ticket_types"]) for e in validated)
-        self.assertEqual(total_tiers, 8)
+        self.assertEqual(total_tiers, 98)
 
     def test_reject_naive_timestamp(self):
         """Verify that starts_at without timezone offset is rejected."""

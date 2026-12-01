@@ -64,6 +64,7 @@ class EventResponse(BaseModel):
     venue: str
     starts_at: datetime
     description: str
+    category: str
 
     ticket_tiers: List[TicketTierResponse] = Field(
         validation_alias="ticket_types"

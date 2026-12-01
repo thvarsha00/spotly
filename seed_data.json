@@ -24,7 +24,8 @@
         "held": 0,
         "sold": 0
       }
-    ]
+    ],
+    "category": "Music & Concerts"
   },
   {
     "id": "28c644b8-a43c-5ba1-bc75-ab9aef8c2af0",
@@ -51,7 +52,8 @@
         "held": 0,
         "sold": 0
       }
-    ]
+    ],
+    "category": "Technology & Conferences"
   },
   {
     "id": "77ccc4f4-fc0a-561f-b2db-ed55940546fb",
@@ -78,7 +80,8 @@
         "held": 0,
         "sold": 0
       }
-    ]
+    ],
+    "category": "Comedy & Entertainment"
   },
   {
     "id": "d3fc74f4-6cb6-5c98-923b-47d4a280c9f2",
@@ -102,6 +105,1267 @@
         "name": "Premium",
         "price_paise": 39900,
         "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ],
+    "category": "Arts & Creativity"
+  },
+  {
+    "id": "e46f4d64-e648-5e78-a036-3ca318ce5e99",
+    "title": "Deccan Indie Nights",
+    "city": "Hyderabad",
+    "venue": "Jubilee Acoustic Lawn (Fictional)",
+    "starts_at": "2026-12-26T19:00:00+05:30",
+    "description": "Demo event for Music & Concerts: Deccan Indie Nights hosted at Jubilee Acoustic Lawn (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "9ba63de9-7675-5867-a1cf-ccde890148d7",
+        "name": "Standard",
+        "price_paise": 59900,
+        "capacity": 220,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "041a8e17-a66b-57c5-a8de-747d79571d8c",
+        "name": "VIP",
+        "price_paise": 119900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "c3e178a1-4c65-5e03-9074-0d8ac112bd17",
+    "title": "Bombay Synthwave Live",
+    "city": "Mumbai",
+    "venue": "Lower Parel Soundstage (Fictional)",
+    "starts_at": "2026-12-28T20:30:00+05:30",
+    "description": "Demo event for Music & Concerts: Bombay Synthwave Live hosted at Lower Parel Soundstage (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "a2a92245-2b56-587c-b414-a0ab8e474dfa",
+        "name": "Standard",
+        "price_paise": 79900,
+        "capacity": 300,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "60328f15-b40f-5311-9641-34e4239b20ff",
+        "name": "VIP",
+        "price_paise": 149900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "bfb869c3-3891-5ef5-aea6-2c3da5caf71f",
+    "title": "Bengaluru Jazz Collective",
+    "city": "Bengaluru",
+    "venue": "Indiranagar Velvet Room (Fictional)",
+    "starts_at": "2027-01-04T19:30:00+05:30",
+    "description": "Demo event for Music & Concerts: Bengaluru Jazz Collective hosted at Indiranagar Velvet Room (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "4cc8fd2a-2e68-54c4-99ed-6a5a4085e419",
+        "name": "Standard",
+        "price_paise": 69900,
+        "capacity": 180,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "1a03142d-3307-5abc-81a4-21eec3fbf839",
+        "name": "VIP",
+        "price_paise": 129900,
+        "capacity": 35,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "6a2776ec-3bc8-5924-96a0-c54561568c85",
+    "title": "Chennai Carnatic Fusion",
+    "city": "Chennai",
+    "venue": "Mylapore Heritage Pavilion (Fictional)",
+    "starts_at": "2027-01-08T18:00:00+05:30",
+    "description": "Demo event for Music & Concerts: Chennai Carnatic Fusion hosted at Mylapore Heritage Pavilion (Fictional) in Chennai.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "2246647d-6b37-5116-8af4-de24053a721b",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 260,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "ce0e218a-82c5-56c1-906f-6972990ee666",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "aa6269d3-f1ce-5a46-9ac2-a6530e416202",
+    "title": "Delhi Bass & Brass",
+    "city": "New Delhi",
+    "venue": "Hauz Khas Amphitheatre (Fictional)",
+    "starts_at": "2027-01-12T20:00:00+05:30",
+    "description": "Demo event for Music & Concerts: Delhi Bass & Brass hosted at Hauz Khas Amphitheatre (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "8b240501-3880-5283-8855-2562c94d2e35",
+        "name": "Standard",
+        "price_paise": 89900,
+        "capacity": 350,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "69aaad1e-75ba-5458-83a9-38aa36bb761c",
+        "name": "VIP",
+        "price_paise": 179900,
+        "capacity": 70,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "48539e94-999d-50fb-8ae7-1a0f999f1b83",
+    "title": "Pune Acoustic Sunset",
+    "city": "Pune",
+    "venue": "Koregaon Park Courtyard (Fictional)",
+    "starts_at": "2027-01-16T17:30:00+05:30",
+    "description": "Demo event for Music & Concerts: Pune Acoustic Sunset hosted at Koregaon Park Courtyard (Fictional) in Pune.",
+    "status": "published",
+    "category": "Music & Concerts",
+    "ticket_types": [
+      {
+        "id": "126ee42f-5134-5a66-b7de-b85bd43123e2",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "4e5726ea-6dcc-5a63-8745-1d3ca5b41925",
+        "name": "VIP",
+        "price_paise": 89900,
+        "capacity": 45,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "c6c1f0f8-c35b-5126-bc92-7ac9a6d7fd0c",
+    "title": "Late Night Punchlines",
+    "city": "Mumbai",
+    "venue": "Bandra Comedy Cellar (Fictional)",
+    "starts_at": "2026-12-27T21:00:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Late Night Punchlines hosted at Bandra Comedy Cellar (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "b03a3411-a80d-59da-b6e7-6c0857f7ec14",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 160,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "cdc3c18d-4522-5400-a8dd-d2ec6aa4538f",
+        "name": "VIP",
+        "price_paise": 89900,
+        "capacity": 30,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "0d64c1d8-a208-5805-8926-bfbc1c2fc2ba",
+    "title": "Bengaluru Improv Jam",
+    "city": "Bengaluru",
+    "venue": "Koramangala Stagehouse (Fictional)",
+    "starts_at": "2026-12-30T20:00:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Bengaluru Improv Jam hosted at Koramangala Stagehouse (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "b3fcda83-4425-5e6b-baa0-fb73e6df0397",
+        "name": "Standard",
+        "price_paise": 34900,
+        "capacity": 140,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "0d8aeb43-42ae-5e8b-b4ce-838d3e981de5",
+        "name": "VIP",
+        "price_paise": 69900,
+        "capacity": 25,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "200a7e04-fe1d-5fc9-9db7-7c36b37c74e0",
+    "title": "Delhi Roast & Riot",
+    "city": "New Delhi",
+    "venue": "Connaught Loft Theatre (Fictional)",
+    "starts_at": "2027-01-05T20:30:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Delhi Roast & Riot hosted at Connaught Loft Theatre (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "fe7dd1d8-98f9-522f-b96b-d0a1c5570b33",
+        "name": "Standard",
+        "price_paise": 59900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "f534e745-e7c5-5182-a338-dc55bc1e1af3",
+        "name": "VIP",
+        "price_paise": 109900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "b6f8fa95-4a82-57cc-b184-60a5cb1bfcef",
+    "title": "Hyderabad Open Mic Royale",
+    "city": "Hyderabad",
+    "venue": "Banjara Hills Studio (Fictional)",
+    "starts_at": "2027-01-09T19:30:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Hyderabad Open Mic Royale hosted at Banjara Hills Studio (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "b210e17b-9788-5faa-865c-a8999fe6e163",
+        "name": "Standard",
+        "price_paise": 29900,
+        "capacity": 150,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "41aeb3b9-7c58-54fd-bf4a-a319a63ac2a7",
+        "name": "VIP",
+        "price_paise": 59900,
+        "capacity": 30,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "1e9a55e7-76b8-5346-ae13-6668a8fe4d26",
+    "title": "Pune Crowdwork Special",
+    "city": "Pune",
+    "venue": "FC Road Playhouse (Fictional)",
+    "starts_at": "2027-01-13T20:00:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Pune Crowdwork Special hosted at FC Road Playhouse (Fictional) in Pune.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "ee1523b5-2d18-5f9c-a2a1-49601794b4a9",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 170,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "2cf59a3a-b48b-520d-b5e4-611b31fd7101",
+        "name": "VIP",
+        "price_paise": 79900,
+        "capacity": 35,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "7f0a45b9-bf42-5bad-a767-f768feeef118",
+    "title": "Kolkata Satire Evening",
+    "city": "Kolkata",
+    "venue": "Park Street Cabaret Hall (Fictional)",
+    "starts_at": "2027-01-18T19:00:00+05:30",
+    "description": "Demo event for Comedy & Entertainment: Kolkata Satire Evening hosted at Park Street Cabaret Hall (Fictional) in Kolkata.",
+    "status": "published",
+    "category": "Comedy & Entertainment",
+    "ticket_types": [
+      {
+        "id": "d7a68a81-1272-5995-968b-9fd51dff2950",
+        "name": "Standard",
+        "price_paise": 44900,
+        "capacity": 180,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "1ec59405-d984-5fc1-ac37-90a55b9bc14d",
+        "name": "VIP",
+        "price_paise": 84900,
+        "capacity": 30,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "1995ad33-6f3c-56e4-b3d6-ff81b5e9728d",
+    "title": "AI Systems Conclave",
+    "city": "Bengaluru",
+    "venue": "Whitefield Tech Arena (Fictional)",
+    "starts_at": "2026-12-29T09:00:00+05:30",
+    "description": "Demo event for Technology & Conferences: AI Systems Conclave hosted at Whitefield Tech Arena (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "b0c09edc-7a17-5a5b-a518-cf726074d660",
+        "name": "Standard",
+        "price_paise": 149900,
+        "capacity": 400,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "0fd1b2e5-8c64-5dd2-9cd4-420390c677db",
+        "name": "VIP",
+        "price_paise": 299900,
+        "capacity": 80,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "0ed62f9e-9df6-5eaf-a790-c6c4d3b43d1e",
+    "title": "Cloud Native India",
+    "city": "Hyderabad",
+    "venue": "HITEC Innovation Centre (Fictional)",
+    "starts_at": "2027-01-06T09:30:00+05:30",
+    "description": "Demo event for Technology & Conferences: Cloud Native India hosted at HITEC Innovation Centre (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "e32a21e5-bbbc-5568-a50a-462e9648513f",
+        "name": "Standard",
+        "price_paise": 129900,
+        "capacity": 350,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "25cf4d8c-229e-5bff-9e39-e45ec3e76750",
+        "name": "VIP",
+        "price_paise": 249900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "54ef222b-0862-52aa-a33c-6c0e9b83ecc1",
+    "title": "FinTech Builders Forum",
+    "city": "Mumbai",
+    "venue": "BKC Summit Hall (Fictional)",
+    "starts_at": "2027-01-10T10:00:00+05:30",
+    "description": "Demo event for Technology & Conferences: FinTech Builders Forum hosted at BKC Summit Hall (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "5e78ff69-26c5-53b6-8666-00c7e3ec75d5",
+        "name": "Standard",
+        "price_paise": 159900,
+        "capacity": 300,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "eb55b3b8-b17c-5ece-ab9d-de84a7edcfc6",
+        "name": "VIP",
+        "price_paise": 319900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "479b4d51-920f-5d4a-b626-03feeb317d63",
+    "title": "Open Source DevDay",
+    "city": "Pune",
+    "venue": "Hinjewadi Civic Auditorium (Fictional)",
+    "starts_at": "2027-01-14T09:30:00+05:30",
+    "description": "Demo event for Technology & Conferences: Open Source DevDay hosted at Hinjewadi Civic Auditorium (Fictional) in Pune.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "23ce310e-e997-5046-8435-7f39988f99cc",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 280,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "ca82234c-0fe7-5828-8cf9-8fa054a7baac",
+        "name": "VIP",
+        "price_paise": 119900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "ae626815-a461-532b-9a88-3460f6c7394b",
+    "title": "Design Systems Summit",
+    "city": "New Delhi",
+    "venue": "Aerocity Convention Hub (Fictional)",
+    "starts_at": "2027-01-19T10:00:00+05:30",
+    "description": "Demo event for Technology & Conferences: Design Systems Summit hosted at Aerocity Convention Hub (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "0900e93b-7f6c-53a6-9d5e-f4e8e2a418bd",
+        "name": "Standard",
+        "price_paise": 99900,
+        "capacity": 250,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "f39ceaef-5f9d-55f6-9e0e-907fc291abf2",
+        "name": "VIP",
+        "price_paise": 199900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "d8ee99e7-e580-5e1c-8ca3-459deb1e33ca",
+    "title": "CyberSec Ops Live",
+    "city": "Chennai",
+    "venue": "OMR Digital Pavilion (Fictional)",
+    "starts_at": "2027-01-23T09:00:00+05:30",
+    "description": "Demo event for Technology & Conferences: CyberSec Ops Live hosted at OMR Digital Pavilion (Fictional) in Chennai.",
+    "status": "published",
+    "category": "Technology & Conferences",
+    "ticket_types": [
+      {
+        "id": "dded3aaf-822e-5400-b5e3-fa686ef7e54f",
+        "name": "Standard",
+        "price_paise": 119900,
+        "capacity": 220,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "3ff390b7-3d8b-5c62-96bd-4948e783588f",
+        "name": "VIP",
+        "price_paise": 229900,
+        "capacity": 45,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "068ee7d9-3dc4-55d4-b9bf-70ff1907670f",
+    "title": "Pottery & Wheel Studio",
+    "city": "Bengaluru",
+    "venue": "Malleshwaram Craft Barn (Fictional)",
+    "starts_at": "2026-12-26T11:00:00+05:30",
+    "description": "Demo event for Arts & Creativity: Pottery & Wheel Studio hosted at Malleshwaram Craft Barn (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "8ed022a6-0f3b-5e13-8e3d-c1e5b6c4049f",
+        "name": "Standard",
+        "price_paise": 79900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "ebbb3ae7-db27-55d0-95ce-4cd69552a546",
+        "name": "VIP",
+        "price_paise": 129900,
+        "capacity": 15,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "c2f5b47b-dd12-5f5c-a91f-bf6076cff21e",
+    "title": "Street Photography Walk",
+    "city": "Mumbai",
+    "venue": "Fort Heritage Quarter (Fictional)",
+    "starts_at": "2027-01-03T07:30:00+05:30",
+    "description": "Demo event for Arts & Creativity: Street Photography Walk hosted at Fort Heritage Quarter (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "bd3caeb3-a23f-5f13-be65-caa10e7c9b3c",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 80,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "619725db-78e4-5522-aa3a-edd6ea079b80",
+        "name": "VIP",
+        "price_paise": 79900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "583ec2fa-b4ea-502b-8b12-9583fa45f144",
+    "title": "Modern Printmaking Lab",
+    "city": "New Delhi",
+    "venue": "Lodhi Art Collective (Fictional)",
+    "starts_at": "2027-01-07T14:00:00+05:30",
+    "description": "Demo event for Arts & Creativity: Modern Printmaking Lab hosted at Lodhi Art Collective (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "f4f2d789-174b-5e19-8feb-592df8388186",
+        "name": "Standard",
+        "price_paise": 69900,
+        "capacity": 70,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "fed1b09f-8836-5b47-a739-987fe54f0fcb",
+        "name": "VIP",
+        "price_paise": 119900,
+        "capacity": 15,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "87245838-95ea-58a4-853e-e3861f10cc71",
+    "title": "Watercolour & Botanicals",
+    "city": "Pune",
+    "venue": "Viman Nagar Conservatory (Fictional)",
+    "starts_at": "2027-01-11T10:30:00+05:30",
+    "description": "Demo event for Arts & Creativity: Watercolour & Botanicals hosted at Viman Nagar Conservatory (Fictional) in Pune.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "d4323ee6-7359-54df-8410-a1ec76adcae1",
+        "name": "Standard",
+        "price_paise": 59900,
+        "capacity": 90,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "dd67c8d7-a2cb-5c04-b5fd-7f5c4bf0c0a4",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "9bf7df9e-8f33-52ec-92b1-c8aa7de2ea02",
+    "title": "Typography & Zine Fest",
+    "city": "Hyderabad",
+    "venue": "Secunderabad Print House (Fictional)",
+    "starts_at": "2027-01-17T11:00:00+05:30",
+    "description": "Demo event for Arts & Creativity: Typography & Zine Fest hosted at Secunderabad Print House (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "6f729913-b685-55b4-94bc-2e03cab5c94a",
+        "name": "Standard",
+        "price_paise": 29900,
+        "capacity": 150,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "b3beb678-3f0b-569d-9ff4-aee206428a64",
+        "name": "VIP",
+        "price_paise": 69900,
+        "capacity": 30,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "205a1943-3fbd-5cae-89e5-9ecc4f37e027",
+    "title": "Sculpture & Light Expo",
+    "city": "Kolkata",
+    "venue": "Salt Lake Gallery Dome (Fictional)",
+    "starts_at": "2027-01-21T16:00:00+05:30",
+    "description": "Demo event for Arts & Creativity: Sculpture & Light Expo hosted at Salt Lake Gallery Dome (Fictional) in Kolkata.",
+    "status": "published",
+    "category": "Arts & Creativity",
+    "ticket_types": [
+      {
+        "id": "29efda63-73a6-5bc5-9a5a-3250683f2bbb",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "e76e2511-6fbb-5d58-bc54-1613c08fefb4",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "9b634dbe-0d9c-589f-8ddf-ea3e769bd7e6",
+    "title": "Deccan Spice & Street Fest",
+    "city": "Hyderabad",
+    "venue": "Necklace Road Food Court (Fictional)",
+    "starts_at": "2026-12-27T17:00:00+05:30",
+    "description": "Demo event for Food & Drink: Deccan Spice & Street Fest hosted at Necklace Road Food Court (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "f0e50128-5aa7-5307-b81c-75a1eb7acfdf",
+        "name": "Standard",
+        "price_paise": 29900,
+        "capacity": 400,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "8fa4632c-fe92-5105-b4b0-c03b529c2089",
+        "name": "VIP",
+        "price_paise": 69900,
+        "capacity": 80,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "d9e4ec83-417b-5d03-acc9-c9c51c3dc0b9",
+    "title": "Artisan Coffee Cupping",
+    "city": "Bengaluru",
+    "venue": "Lavelle Roastery Loft (Fictional)",
+    "starts_at": "2027-01-02T10:00:00+05:30",
+    "description": "Demo event for Food & Drink: Artisan Coffee Cupping hosted at Lavelle Roastery Loft (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "eb310385-6ffd-5b9d-9b4a-33f4e918413c",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 80,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "532a72d3-bfe3-5ce4-81fb-f40513ea1ccc",
+        "name": "VIP",
+        "price_paise": 89900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "76349180-65fb-5398-b363-88fcbcf15706",
+    "title": "Coastal Seafood Supper",
+    "city": "Mumbai",
+    "venue": "Versova Pier Pavilion (Fictional)",
+    "starts_at": "2027-01-06T19:30:00+05:30",
+    "description": "Demo event for Food & Drink: Coastal Seafood Supper hosted at Versova Pier Pavilion (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "188d8f4a-834f-569f-8b01-a90b4abfbacd",
+        "name": "Standard",
+        "price_paise": 129900,
+        "capacity": 120,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "724fb032-4546-5e3b-8158-8b385b0a7d4a",
+        "name": "VIP",
+        "price_paise": 219900,
+        "capacity": 30,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "804ee076-1577-59b0-b91f-9bbb76709c52",
+    "title": "Craft Chocolate & Tea",
+    "city": "Chennai",
+    "venue": "Adyar Tasting Room (Fictional)",
+    "starts_at": "2027-01-10T16:00:00+05:30",
+    "description": "Demo event for Food & Drink: Craft Chocolate & Tea hosted at Adyar Tasting Room (Fictional) in Chennai.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "efafcf53-0d1c-587b-abe3-c1e1ff05cc95",
+        "name": "Standard",
+        "price_paise": 59900,
+        "capacity": 90,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "db0df5ae-1ebf-5992-b49d-e7f4e4d78634",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "e1b407ce-522c-5d06-9554-ac5ac41f8631",
+    "title": "Old Delhi Heritage Trail",
+    "city": "New Delhi",
+    "venue": "Chandni Chowk Gatehouse (Fictional)",
+    "starts_at": "2027-01-15T08:30:00+05:30",
+    "description": "Demo event for Food & Drink: Old Delhi Heritage Trail hosted at Chandni Chowk Gatehouse (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "dcae735b-6d64-50ab-8ce2-e5d8999fad3e",
+        "name": "Standard",
+        "price_paise": 69900,
+        "capacity": 100,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "6a132cbb-09a4-542e-b1d9-ced5be373050",
+        "name": "VIP",
+        "price_paise": 119900,
+        "capacity": 25,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "acaf9169-0ca9-5354-91fa-4865ef638e0f",
+    "title": "Sourdough & Ferments",
+    "city": "Pune",
+    "venue": "Aundh Culinary Studio (Fictional)",
+    "starts_at": "2027-01-20T11:00:00+05:30",
+    "description": "Demo event for Food & Drink: Sourdough & Ferments hosted at Aundh Culinary Studio (Fictional) in Pune.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "8602974b-d8ab-50be-823f-28987f9e685d",
+        "name": "Standard",
+        "price_paise": 79900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "e13db4d2-6b47-5bed-a135-6ebdb140432e",
+        "name": "VIP",
+        "price_paise": 139900,
+        "capacity": 15,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "52724e0f-1abc-52dc-97c7-4193e7fd43a2",
+    "title": "Bengal Sweet & Tea Fair",
+    "city": "Kolkata",
+    "venue": "Ballygunge Courtyard (Fictional)",
+    "starts_at": "2027-01-24T17:00:00+05:30",
+    "description": "Demo event for Food & Drink: Bengal Sweet & Tea Fair hosted at Ballygunge Courtyard (Fictional) in Kolkata.",
+    "status": "published",
+    "category": "Food & Drink",
+    "ticket_types": [
+      {
+        "id": "a28c2e3a-0bc8-5b21-bf4f-de5b8be976e6",
+        "name": "Standard",
+        "price_paise": 24900,
+        "capacity": 300,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "0282ed28-0066-556f-8626-b759b4ea32ec",
+        "name": "VIP",
+        "price_paise": 54900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "d959bb49-1e78-53b3-8a63-bac2d7971bcd",
+    "title": "Bengaluru Midnight 10K",
+    "city": "Bengaluru",
+    "venue": "Cubbon Loop Track (Fictional)",
+    "starts_at": "2026-12-28T22:00:00+05:30",
+    "description": "Demo event for Sports & Fitness: Bengaluru Midnight 10K hosted at Cubbon Loop Track (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "579f0ade-6e72-5f83-b7ae-275ffbc106a7",
+        "name": "Standard",
+        "price_paise": 59900,
+        "capacity": 500,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "31e7ccca-d061-51e8-b64e-8486ecf66568",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 100,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "49ca6df8-fd2d-5b03-84ec-9a55e72b7a4b",
+    "title": "Mumbai Sunrise Yoga",
+    "city": "Mumbai",
+    "venue": "Marine Promenade Deck (Fictional)",
+    "starts_at": "2027-01-03T06:30:00+05:30",
+    "description": "Demo event for Sports & Fitness: Mumbai Sunrise Yoga hosted at Marine Promenade Deck (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "3a15a8b8-3b15-58d0-a7f7-42d69703cb94",
+        "name": "Standard",
+        "price_paise": 29900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "bdf587f4-9aca-5e94-bb01-2681d65e92d5",
+        "name": "VIP",
+        "price_paise": 59900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "9e6e00fb-9cc6-5987-8050-7a400640d9a2",
+    "title": "Hyderabad Padel Open",
+    "city": "Hyderabad",
+    "venue": "Gachibowli Racquet Club (Fictional)",
+    "starts_at": "2027-01-08T08:00:00+05:30",
+    "description": "Demo event for Sports & Fitness: Hyderabad Padel Open hosted at Gachibowli Racquet Club (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "9df2983e-d1a1-5907-a872-a375c9389cd6",
+        "name": "Standard",
+        "price_paise": 79900,
+        "capacity": 120,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "0d6a2aaa-6885-5b58-b49a-31ac44e4685d",
+        "name": "VIP",
+        "price_paise": 149900,
+        "capacity": 24,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "bab5ec79-2530-57dc-b17a-a64fce451163",
+    "title": "Chennai Coastal Cyclothon",
+    "city": "Chennai",
+    "venue": "ECR Horizon Startline (Fictional)",
+    "starts_at": "2027-01-12T05:30:00+05:30",
+    "description": "Demo event for Sports & Fitness: Chennai Coastal Cyclothon hosted at ECR Horizon Startline (Fictional) in Chennai.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "62a3fea0-94dc-5590-89ca-3d67c7b285c8",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 400,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "11613442-1261-56f7-9ae2-f485600a8791",
+        "name": "VIP",
+        "price_paise": 89900,
+        "capacity": 80,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "31dc9582-3574-58cc-b4fb-60a157a780a6",
+    "title": "Delhi Bouldering Jam",
+    "city": "New Delhi",
+    "venue": "Saket Climb Arena (Fictional)",
+    "starts_at": "2027-01-17T10:00:00+05:30",
+    "description": "Demo event for Sports & Fitness: Delhi Bouldering Jam hosted at Saket Climb Arena (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "b153625a-b323-519c-abea-078fc060c49b",
+        "name": "Standard",
+        "price_paise": 69900,
+        "capacity": 100,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "b208c13a-ded2-5963-ab09-64a8c513c597",
+        "name": "VIP",
+        "price_paise": 119900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "4b9aac0e-04c7-53e9-9b62-a673c747decd",
+    "title": "Pune Trail Run 15K",
+    "city": "Pune",
+    "venue": "Vetal Tekdi Trailhead (Fictional)",
+    "starts_at": "2027-01-21T06:00:00+05:30",
+    "description": "Demo event for Sports & Fitness: Pune Trail Run 15K hosted at Vetal Tekdi Trailhead (Fictional) in Pune.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "c25ea5f3-2b3c-51d8-8bf1-3bc631882242",
+        "name": "Standard",
+        "price_paise": 54900,
+        "capacity": 250,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "6ba68925-10fe-534e-9743-a8954622fbbd",
+        "name": "VIP",
+        "price_paise": 94900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "93a18635-3ec4-586e-8fc4-95ad3d9143d3",
+    "title": "Kolkata Futsal Cup",
+    "city": "Kolkata",
+    "venue": "New Town Turf Complex (Fictional)",
+    "starts_at": "2027-01-25T16:00:00+05:30",
+    "description": "Demo event for Sports & Fitness: Kolkata Futsal Cup hosted at New Town Turf Complex (Fictional) in Kolkata.",
+    "status": "published",
+    "category": "Sports & Fitness",
+    "ticket_types": [
+      {
+        "id": "518e47b5-906d-51cd-843e-5b3912cff62f",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 180,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "04257443-f963-5b02-bbb3-78982657971d",
+        "name": "VIP",
+        "price_paise": 79900,
+        "capacity": 36,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "2a72bd93-7af8-5629-b033-8608c74a94e7",
+    "title": "Vinyl & Thrift Market",
+    "city": "Mumbai",
+    "venue": "Bandra Warehouse 14 (Fictional)",
+    "starts_at": "2026-12-29T12:00:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Vinyl & Thrift Market hosted at Bandra Warehouse 14 (Fictional) in Mumbai.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "a159628a-9966-5302-9292-cd56e0c043a4",
+        "name": "Standard",
+        "price_paise": 19900,
+        "capacity": 350,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "e8849a65-cdc8-5c58-aa7f-2154cd13a9aa",
+        "name": "VIP",
+        "price_paise": 49900,
+        "capacity": 70,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "7574310c-2afd-58b9-a1fd-8d0be59b8b32",
+    "title": "Jaipur Heritage Night",
+    "city": "Jaipur",
+    "venue": "Amber Courtyard Pavilion (Fictional)",
+    "starts_at": "2027-01-04T18:30:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Jaipur Heritage Night hosted at Amber Courtyard Pavilion (Fictional) in Jaipur.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "2f00a19f-31f0-5092-8eb7-8023b17ea14f",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 250,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "7ba2f33f-c395-5537-aba0-3de2c1fbb4dc",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 50,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "f5dfe7c4-5fc2-51a2-82a1-2cb150e66105",
+    "title": "Bengaluru Book & Zine Swap",
+    "city": "Bengaluru",
+    "venue": "Church Street Arcade (Fictional)",
+    "starts_at": "2027-01-09T11:00:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Bengaluru Book & Zine Swap hosted at Church Street Arcade (Fictional) in Bengaluru.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "8e08a375-9e5e-5d0a-8514-36de2e90d20c",
+        "name": "Standard",
+        "price_paise": 14900,
+        "capacity": 200,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "458f3b21-18e9-5999-b3b7-6a8456c5c992",
+        "name": "VIP",
+        "price_paise": 39900,
+        "capacity": 40,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "d398c5a8-065d-5565-aeb8-6d29c12a8acd",
+    "title": "Hyderabad Handloom Pop-Up",
+    "city": "Hyderabad",
+    "venue": "Shilparamam Craft Hall (Fictional)",
+    "starts_at": "2027-01-13T11:00:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Hyderabad Handloom Pop-Up hosted at Shilparamam Craft Hall (Fictional) in Hyderabad.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "a6bd5bd5-741a-5d6f-b887-298fc82e0367",
+        "name": "Standard",
+        "price_paise": 19900,
+        "capacity": 300,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "b567df39-b180-50da-9bc9-60b928f70a12",
+        "name": "VIP",
+        "price_paise": 49900,
+        "capacity": 60,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "2ef0213a-b928-5bf6-8ceb-c1b1b4c4cad7",
+    "title": "Delhi Architecture Walk",
+    "city": "New Delhi",
+    "venue": "Lutyens Vista Point (Fictional)",
+    "starts_at": "2027-01-18T08:00:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Delhi Architecture Walk hosted at Lutyens Vista Point (Fictional) in New Delhi.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "056b27bc-14ab-5095-80ab-a36e4b6932fb",
+        "name": "Standard",
+        "price_paise": 39900,
+        "capacity": 90,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "fe0bd408-c7e2-5e82-82ce-729148e28462",
+        "name": "VIP",
+        "price_paise": 79900,
+        "capacity": 20,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "69915cf9-35c7-5375-ae94-08d8216d93c8",
+    "title": "Chennai Classical Dance",
+    "city": "Chennai",
+    "venue": "Kalakshetra Open Stage (Fictional)",
+    "starts_at": "2027-01-22T18:30:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Chennai Classical Dance hosted at Kalakshetra Open Stage (Fictional) in Chennai.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "d2e843ed-cc64-527e-beff-e9484343f8c6",
+        "name": "Standard",
+        "price_paise": 49900,
+        "capacity": 220,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "83223553-d3ef-5d4a-831e-89645d00921a",
+        "name": "VIP",
+        "price_paise": 99900,
+        "capacity": 45,
+        "held": 0,
+        "sold": 0
+      }
+    ]
+  },
+  {
+    "id": "b027a973-946d-5736-8277-3380482640ef",
+    "title": "Kochi Waterfront Biennale",
+    "city": "Kochi",
+    "venue": "Fort Kochi Pier Hall (Fictional)",
+    "starts_at": "2027-01-26T15:00:00+05:30",
+    "description": "Demo event for Lifestyle & Culture: Kochi Waterfront Biennale hosted at Fort Kochi Pier Hall (Fictional) in Kochi.",
+    "status": "published",
+    "category": "Lifestyle & Culture",
+    "ticket_types": [
+      {
+        "id": "fdcc3bf8-0b96-51e2-8865-0689bcce5c50",
+        "name": "Standard",
+        "price_paise": 34900,
+        "capacity": 280,
+        "held": 0,
+        "sold": 0
+      },
+      {
+        "id": "2d659ab6-b26a-5b11-a4ec-f09eeb604557",
+        "name": "VIP",
+        "price_paise": 74900,
+        "capacity": 55,
         "held": 0,
         "sold": 0
       }

@@ -158,7 +158,7 @@ export default function AuthPage({
       className="min-h-screen bg-[#FFF9EF] p-3 sm:p-5 lg:p-7"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1440px] overflow-hidden rounded-[28px] bg-white shadow-[0_18px_60px_rgba(65,45,25,0.09)] lg:min-h-[calc(100vh-56px)] lg:grid-cols-[1.02fr_0.98fr]">
+      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1440px] overflow-hidden rounded-[28px] bg-[#131313] shadow-[0_18px_60px_rgba(65,45,25,0.09)] lg:min-h-[calc(100vh-56px)] lg:grid-cols-[1.02fr_0.98fr]">
 
         {/* LEFT: PLAYFUL EDITORIAL POSTER */}
         <section className="relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-[#F4EDE1] p-6 sm:p-10 lg:min-h-[780px] lg:p-12 xl:p-14">
@@ -170,7 +170,7 @@ export default function AuthPage({
           <div className="relative z-10 flex items-center justify-between">
             <SpotlyLogo size="md" />
 
-            <span className="hidden items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#5A403D] shadow-sm sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full bg-[#131313]/75 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#5A403D] shadow-sm sm:inline-flex">
               <span className="h-2 w-2 rounded-full bg-[#B8F25B]" />
               Made for real moments
             </span>
@@ -203,7 +203,7 @@ export default function AuthPage({
 
               <div className="absolute -inset-4 rotate-3 rounded-[28px] bg-[#FF5A4E]/10" />
 
-              <div className="relative -rotate-2 rounded-[20px] bg-white p-5 shadow-[0_16px_40px_rgba(50,35,20,0.12)] transition-transform duration-300 hover:rotate-0 sm:p-7">
+              <div className="relative -rotate-2 rounded-[20px] bg-[#131313] p-5 shadow-[0_16px_40px_rgba(50,35,20,0.12)] transition-transform duration-300 hover:rotate-0 sm:p-7">
 
                 <div className="absolute -left-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full bg-[#F4EDE1]" />
                 <div className="absolute -right-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full bg-[#F4EDE1]" />
@@ -264,7 +264,7 @@ export default function AuthPage({
         </section>
 
         {/* RIGHT: AUTHENTICATION FORM */}
-        <section className="flex min-h-[650px] flex-col justify-center bg-white px-5 py-10 sm:px-12 lg:px-12 xl:px-16">
+        <section className="flex min-h-[650px] flex-col justify-center bg-[#131313] px-5 py-10 sm:px-12 lg:px-12 xl:px-16">
 
           <div className="mx-auto w-full max-w-[460px]">
 
@@ -308,7 +308,7 @@ export default function AuthPage({
                 }}
                 className={`flex-1 rounded-full px-4 py-3 text-sm font-bold transition-all ${
                   isRegister
-                    ? 'bg-white text-[#1A1A1A] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
+                    ? 'bg-[#131313] text-[#1A1A1A] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
                     : 'text-[#8E706C] hover:text-[#1A1A1A]'
                 }`}
               >
@@ -323,7 +323,7 @@ export default function AuthPage({
                 }}
                 className={`flex-1 rounded-full px-4 py-3 text-sm font-bold transition-all ${
                   !isRegister
-                    ? 'bg-white text-[#1A1A1A] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
+                    ? 'bg-[#131313] text-[#1A1A1A] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
                     : 'text-[#8E706C] hover:text-[#1A1A1A]'
                 }`}
               >
@@ -345,7 +345,7 @@ export default function AuthPage({
                     className={`rounded-2xl border-2 p-4 text-left transition-all ${
                       role === 'customer'
                         ? 'border-[#4C7DFF] bg-[#EEF2FF]'
-                        : 'border-[#E8DFD1] bg-white hover:border-[#4C7DFF]/50'
+                        : 'border-[#E8DFD1] bg-[#131313] hover:border-[#4C7DFF]/50'
                     }`}
                   >
                     <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-xl ${
@@ -369,7 +369,7 @@ export default function AuthPage({
                     className={`rounded-2xl border-2 p-4 text-left transition-all ${
                       role === 'organizer'
                         ? 'border-[#FF5A4E] bg-[#FFF0ED]'
-                        : 'border-[#E8DFD1] bg-white hover:border-[#FF5A4E]/50'
+                        : 'border-[#E8DFD1] bg-[#131313] hover:border-[#FF5A4E]/50'
                     }`}
                   >
                     <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-xl ${
@@ -400,7 +400,7 @@ export default function AuthPage({
                   Email address
                 </label>
 
-                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
+                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-[#131313] focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E706C] transition-colors group-focus-within:text-[#4C7DFF]" size={19} />
 
                   <input
@@ -433,7 +433,7 @@ export default function AuthPage({
                   )}
                 </div>
 
-                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
+                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-[#131313] focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
                   <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8E706C] transition-colors group-focus-within:text-[#4C7DFF]" size={19} />
 
                   <input

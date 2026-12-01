@@ -6,10 +6,10 @@ export default function SpotlyLogo({ size = 'md' }: SpotlyLogoProps) {
   const compact = size === 'sm'
 
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2.5 select-none">
       <svg
         viewBox="0 0 44 44"
-        className={compact ? 'h-9 w-9 shrink-0' : 'h-10 w-10 shrink-0'}
+        className={compact ? 'h-8 w-8 shrink-0' : 'h-9 w-9 shrink-0'}
         role="img"
         aria-label="Spotly symbol"
         xmlns="http://www.w3.org/2000/svg"
@@ -19,26 +19,27 @@ export default function SpotlyLogo({ size = 'md' }: SpotlyLogoProps) {
           y="1"
           width="42"
           height="42"
-          rx="13"
-          fill="#B8F25B"
+          rx="10"
+          fill="#D7FF00"
         />
         <path
           d="M30 13H19a7 7 0 0 0 0 14h6a4 4 0 0 1 0 8H14"
           fill="none"
-          stroke="#1A1A1A"
-          strokeWidth="4"
+          stroke="#050505"
+          strokeWidth="4.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="32" cy="10" r="2" fill="#FF5A4E" />
+        <circle cx="32" cy="10" r="2.2" fill="#F000A8" />
       </svg>
 
       <span
-        className={`font-extrabold tracking-[-1.2px] text-[#1A1A1A] ${
-          compact ? 'text-xl' : 'text-[25px]'
+        className={`font-editorial tracking-[0.04em] text-[#F7F7F4] ${
+          compact ? 'text-2xl' : 'text-[30px]'
         }`}
+        style={{ lineHeight: 1 }}
       >
-        spotly<span className="text-[#B8F25B]">.</span>
+        SPOTLY<span className="text-[#D7FF00]">.</span>
       </span>
     </span>
   )

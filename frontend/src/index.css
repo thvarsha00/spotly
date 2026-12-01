@@ -1,12 +1,13 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-@import "tailwindcss";
+﻿@import "tailwindcss";
+@import "./brand.css";
 
 :root {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
 * {
@@ -16,30 +17,25 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: 88px;
 }
 
 body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #050505;
+  color: #F7F7F4;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 15px;
-  line-height: 1.65;
-}
-
-body,
-button,
-input,
-textarea,
-select {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.6;
 }
 
 button,
 input,
 textarea,
 select {
+  font-family: inherit;
   font-size: inherit;
 }
 
@@ -66,44 +62,11 @@ img {
   height: auto;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin-top: 0;
-  font-family: 'Manrope', sans-serif;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: normal;
-}
-
-p {
-  margin-top: 0;
-}
-
 ::selection {
-  color: #FFFFFF;
-  background: #A7033F;
-}
-
-:focus-visible {
-  outline: 3px solid #0B4A9A;
-  outline-offset: 3px;
+  color: #050505;
+  background: #D7FF00;
 }
 
 #root {
   min-height: 100vh;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }

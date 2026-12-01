@@ -383,20 +383,20 @@ export default function BookingPanel({
   ).padStart(2, '0')}:${String(remainingSeconds % 60).padStart(2, '0')}`
 
   return (
-    <aside className="h-fit rounded-[24px] border border-[#e4ecf7] bg-white p-6 shadow-[0_16px_45px_rgba(35,69,117,0.09)] lg:sticky lg:top-28 sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#91a0b4]">
+    <aside className="h-fit rounded-[24px] border border-[#e4ecf7] bg-[#131313] p-6 shadow-[0_16px_45px_rgba(35,69,117,0.09)] lg:sticky lg:top-28 sm:p-7">
+      <p className="text-xs font-bold uppercase tracking-[1.5px] text-[#A3A3A0]">
         TICKETS
       </p>
 
       <div className="mt-5 flex items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf4ff] text-[#3979ec]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1C1B1B] text-[#D7FF00]">
           <Ticket size={23} />
         </span>
 
         <div>
-          <p className="text-xs text-[#91a0b4]">Starting from</p>
+          <p className="text-xs text-[#A3A3A0]">Starting from</p>
 
-          <p className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#203b65]">
+          <p className="mt-0.5 text-3xl font-extrabold tracking-tight text-[#F7F7F4]">
             {availableTiers.length === 0
               ? 'Sold out'
               : formatPrice(
@@ -410,7 +410,7 @@ export default function BookingPanel({
 
       <div className="my-6 border-t border-dashed border-[#dce5f1]" />
 
-      <h3 className="mb-4 text-sm font-bold text-[#203b65]">
+      <h3 className="mb-4 text-sm font-bold text-[#F7F7F4]">
         Choose your tickets
       </h3>
 
@@ -424,8 +424,8 @@ export default function BookingPanel({
               key={tier.id}
               className={`block rounded-xl border p-4 transition ${
                 selectedTierId === tier.id
-                  ? 'border-[#3979ec] bg-[#f4f8ff]'
-                  : 'border-[#e7edf6]'
+                  ? 'border-[#3979ec] bg-[#1C1B1B]'
+                  : 'border-[rgba(247,247,244,0.12)]'
               } ${
                 isAvailable
                   ? 'cursor-pointer'
@@ -449,11 +449,11 @@ export default function BookingPanel({
                   />
 
                   <span>
-                    <span className="block font-bold text-[#203b65]">
+                    <span className="block font-bold text-[#F7F7F4]">
                       {tier.name}
                     </span>
 
-                    <span className="mt-1 block text-xs text-[#8192a9]">
+                    <span className="mt-1 block text-xs text-[#A3A3A0]">
                       {isAvailable
                         ? `${tier.available_quantity} available`
                         : 'Currently unavailable'}
@@ -461,7 +461,7 @@ export default function BookingPanel({
                   </span>
                 </span>
 
-                <span className="shrink-0 font-extrabold text-[#2864dc]">
+                <span className="shrink-0 font-extrabold text-[#D7FF00]">
                   {formatPrice(tier.price_paise)}
                 </span>
               </span>
@@ -474,7 +474,7 @@ export default function BookingPanel({
         <div className="mt-5">
           <label
             htmlFor="spotly-ticket-quantity"
-            className="mb-2 block text-sm font-semibold text-[#42618d]"
+            className="mb-2 block text-sm font-semibold text-[#A3A3A0]"
           >
             Quantity (maximum {maxQuantity})
           </label>
@@ -495,13 +495,13 @@ export default function BookingPanel({
                 setQuantity('1')
               }
             }}
-            className="w-full rounded-xl border border-[#dce5f1] px-4 py-3 text-sm font-semibold text-[#203b65] outline-none focus:border-[#3979ec]"
+            className="w-full rounded-xl border border-[#dce5f1] px-4 py-3 text-sm font-semibold text-[#F7F7F4] outline-none focus:border-[#3979ec]"
           />
 
           <div className="mt-3 flex items-center justify-between text-sm">
-            <span className="text-[#8192a9]">Subtotal</span>
+            <span className="text-[#A3A3A0]">Subtotal</span>
 
-            <strong className="text-[#203b65]">
+            <strong className="text-[#F7F7F4]">
               {formatPrice(
                 selectedTier.price_paise *
                   (validQuantity ? parsedQuantity : 0),
@@ -518,33 +518,33 @@ export default function BookingPanel({
       )}
 
       {booking ? (
-        <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#f4f8ff] p-5">
+        <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#1C1B1B] p-5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#2864dc]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#131313] text-[#D7FF00]">
               <Ticket size={20} />
             </span>
 
             <div>
-              <p className="text-sm font-bold text-[#203b65]">
+              <p className="text-sm font-bold text-[#F7F7F4]">
                 Booking confirmed
               </p>
-              <p className="text-xs text-[#71839d]">
+              <p className="text-xs text-[#A3A3A0]">
                 Your demo booking was created successfully.
               </p>
             </div>
           </div>
 
-          <div className="mt-5 space-y-3 rounded-xl bg-white p-4 text-sm">
+          <div className="mt-5 space-y-3 rounded-xl bg-[#131313] p-4 text-sm">
             <div className="flex justify-between gap-3">
-              <span className="text-[#8192a9]">Booking ID</span>
-              <span className="max-w-[170px] break-all text-right font-semibold text-[#203b65]">
+              <span className="text-[#A3A3A0]">Booking ID</span>
+              <span className="max-w-[170px] break-all text-right font-semibold text-[#F7F7F4]">
                 {booking.id}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#8192a9]">Ticket type</span>
-              <span className="font-semibold text-[#203b65]">
+              <span className="text-[#A3A3A0]">Ticket type</span>
+              <span className="font-semibold text-[#F7F7F4]">
                 {ticketTiers.find(
                   (tier) => tier.id === booking.ticket_type_id,
                 )?.name ?? 'Ticket'}
@@ -552,38 +552,38 @@ export default function BookingPanel({
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#8192a9]">Quantity</span>
-              <span className="font-semibold text-[#203b65]">
+              <span className="text-[#A3A3A0]">Quantity</span>
+              <span className="font-semibold text-[#F7F7F4]">
                 {booking.qty}
               </span>
             </div>
 
             <div className="flex justify-between">
-              <span className="text-[#8192a9]">Status</span>
-              <span className="font-bold text-[#2864dc]">
+              <span className="text-[#A3A3A0]">Status</span>
+              <span className="font-bold text-[#D7FF00]">
                 {booking.status}
               </span>
             </div>
           </div>
 
-          <p className="mt-4 text-xs leading-5 text-[#71839d]">
+          <p className="mt-4 text-xs leading-5 text-[#A3A3A0]">
             Demo confirmation only. No payment was collected or processed.
           </p>
         </div>
       ) : activeHold ? (
-        <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#f4f8ff] p-4">
+        <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#1C1B1B] p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold text-[#203b65]">
+            <p className="text-sm font-bold text-[#F7F7F4]">
               Temporary hold active
             </p>
 
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-[#2864dc]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#131313] px-2.5 py-1 text-xs font-bold text-[#D7FF00]">
               <Clock3 size={13} />
               {timerText}
             </span>
           </div>
 
-          <p className="mt-2 text-xs leading-5 text-[#71839d]">
+          <p className="mt-2 text-xs leading-5 text-[#A3A3A0]">
             {activeHold.qty} ticket(s) are held for this event. This is not a
             confirmed booking.
           </p>
@@ -592,7 +592,7 @@ export default function BookingPanel({
             type="button"
             onClick={releaseHold}
             disabled={releaseLoading}
-            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d4e1f5] bg-white px-4 py-3 text-sm font-bold text-[#42618d] transition hover:bg-[#edf4ff] disabled:opacity-60"
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d4e1f5] bg-[#131313] px-4 py-3 text-sm font-bold text-[#A3A3A0] transition hover:bg-[#1C1B1B] disabled:opacity-60"
           >
             <X size={16} />
             {releaseLoading ? 'Releasing…' : 'Release hold'}
@@ -602,14 +602,14 @@ export default function BookingPanel({
             type="button"
             onClick={confirmBooking}
             disabled={confirmLoading || releaseLoading || remainingSeconds <= 0}
-            className="mt-3 w-full rounded-xl bg-[#2864dc] px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-200 transition hover:bg-[#1f55c2] disabled:cursor-not-allowed disabled:bg-[#a9bee3]"
+            className="mt-3 w-full rounded-xl bg-[#D7FF00] text-[#050505] px-4 py-3 text-sm font-bold text-white shadow-md shadow-blue-200 transition hover:bg-[#E4FF4D] disabled:cursor-not-allowed disabled:bg-[#a9bee3]"
           >
             {confirmLoading ? 'Confirming booking…' : 'Confirm booking'}
           </button>
         </div>
       ) : token ? (
         <div className="mt-6">
-          <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#42618d]">
+          <p className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#A3A3A0]">
             <UserRound size={15} />
             Signed in
           </p>
@@ -623,7 +623,7 @@ export default function BookingPanel({
               !selectedTier.is_available ||
               !validQuantity
             }
-            className="w-full rounded-xl bg-[#2864dc] px-5 py-4 text-sm font-bold text-white shadow-md shadow-blue-200 transition hover:bg-[#1f55c2] disabled:cursor-not-allowed disabled:bg-[#a9bee3]"
+            className="w-full rounded-xl bg-[#D7FF00] text-[#050505] px-5 py-4 text-sm font-bold text-white shadow-md shadow-blue-200 transition hover:bg-[#E4FF4D] disabled:cursor-not-allowed disabled:bg-[#a9bee3]"
           >
             {holdLoading
               ? 'Reserving tickets…'
@@ -633,21 +633,21 @@ export default function BookingPanel({
           <button
             type="button"
             onClick={signOut}
-            className="mt-3 w-full text-xs font-semibold text-[#8192a9] hover:text-[#2864dc]"
+            className="mt-3 w-full text-xs font-semibold text-[#A3A3A0] hover:text-[#D7FF00]"
           >
             Sign out
           </button>
         </div>
       ) : (
-        <div className="mt-6 rounded-2xl border border-[#e7edf6] bg-white p-4">
+        <div className="mt-6 rounded-2xl border border-[rgba(247,247,244,0.12)] bg-[#131313] p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Ticket size={17} className="text-[#3979ec]" />
-            <p className="text-sm font-bold text-[#203b65]">
+            <Ticket size={17} className="text-[#D7FF00]" />
+            <p className="text-sm font-bold text-[#F7F7F4]">
               Sign in to reserve tickets
             </p>
           </div>
 
-          <p className="mb-4 text-xs leading-5 text-[#71839d]">
+          <p className="mb-4 text-xs leading-5 text-[#A3A3A0]">
             Sign in or create your Spotly customer account to reserve tickets
             and manage your booking.
           </p>
@@ -655,7 +655,7 @@ export default function BookingPanel({
           <button
             type="button"
             onClick={onRequestAuth}
-            className="w-full rounded-xl bg-[#2864dc] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#1f55c2]"
+            className="w-full rounded-xl bg-[#D7FF00] text-[#050505] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#E4FF4D]"
           >
             Continue to sign in
           </button>
@@ -674,24 +674,24 @@ export default function BookingPanel({
       {notice && (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-[#f0f7ff] p-3 text-xs leading-5 text-[#42618d]"
+          className="mt-4 rounded-xl bg-[#f0f7ff] p-3 text-xs leading-5 text-[#A3A3A0]"
         >
           {notice}
         </p>
       )}
 
-      <div className="mt-6 rounded-xl bg-[#f4f8ff] p-4">
-        <p className="text-xs font-semibold text-[#42618d]">
+      <div className="mt-6 rounded-xl bg-[#1C1B1B] p-4">
+        <p className="text-xs font-semibold text-[#A3A3A0]">
           Five-minute temporary reservation
         </p>
 
-        <p className="mt-1 text-xs leading-5 text-[#8192a9]">
+        <p className="mt-1 text-xs leading-5 text-[#A3A3A0]">
           A hold temporarily reserves inventory. It does not confirm a booking
           or process payment. Event times are displayed in IST.
         </p>
       </div>
 
-      <p className="mt-3 text-center text-[11px] leading-5 text-[#91a0b4]">
+      <p className="mt-3 text-center text-[11px] leading-5 text-[#A3A3A0]">
         {eventTitle}
       </p>
     </aside>

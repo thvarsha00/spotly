@@ -36,6 +36,7 @@ type Event = {
   venue: string
   starts_at: string
   description: string
+  category?: string
   ticket_tiers: TicketTier[]
 }
 
@@ -126,83 +127,89 @@ function EventDetails({
   onSignedOut: () => void
 }) {
   return (
-    <main className="mx-auto min-h-[75vh] max-w-[1240px] px-5 py-8 sm:px-8 sm:py-12">
+    <main className="mx-auto min-h-[75vh] max-w-[1280px] px-5 py-8 sm:px-8 sm:py-12">
       <button
         type="button"
         onClick={onBack}
-        className="mb-7 inline-flex items-center gap-2 rounded-xl border border-[#e5edf8] bg-white px-4 py-3 text-sm font-semibold text-[#42618d] shadow-sm transition hover:border-[#cbdcf5] hover:bg-[#f4f8ff] hover:text-[#2864dc]"
+        className="mb-7 inline-flex items-center gap-2 rounded-lg border border-[rgba(247,247,244,0.16)] bg-[#131313] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#F7F7F4] transition hover:border-[#D7FF00] hover:text-[#D7FF00]"
       >
-        <ArrowLeft size={17} />
+        <ArrowLeft size={16} />
         Back to events
       </button>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <div className="min-w-0">
-          <div className="relative flex h-[260px] items-end overflow-hidden rounded-[24px] bg-gradient-to-br from-[#dceaff] via-[#9dbce9] to-[#426da9] p-7 sm:h-[380px] lg:h-[440px]">
-            <div className="absolute -right-10 -top-16 h-72 w-72 rounded-full border border-white/30" />
-            <div className="absolute -right-2 -top-8 h-52 w-52 rounded-full border border-white/30" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#102747]/75 via-transparent to-transparent" />
+          <div className="relative flex h-[280px] items-end overflow-hidden rounded-xl border border-[rgba(247,247,244,0.16)] bg-[#131313] p-7 sm:h-[380px] lg:h-[440px]">
+            <img
+              src={getEventImage(event)}
+              alt={event.title}
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={(e) => {
+                e.currentTarget.onerror = null
+                e.currentTarget.src =
+                  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1000&auto=format&fit=crop&q=85'
+              }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/45 to-transparent" />
 
             <div className="relative z-10">
-              <span className="inline-flex rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-bold text-white shadow-sm backdrop-blur-md">
+              <span className="inline-flex rounded bg-[#D7FF00] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#050505]">
                 LIVE EVENT
               </span>
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-white/90">
-                <MapPin size={15} />
+              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-[#F7F7F4]">
+                <MapPin size={15} className="text-[#D7FF00]" />
                 {event.city}, India
               </p>
             </div>
           </div>
 
           <div className="mt-8">
-            <p className="text-xs font-bold uppercase tracking-[2px] text-[#3979ec]">
-              EVENT DETAILS
-            </p>
+            <p className="section-eyebrow">EVENT DETAILS</p>
 
-            <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-[#203b65] sm:text-4xl lg:text-[42px]">
+            <h1 className="mt-2 font-editorial text-5xl uppercase tracking-wide text-[#F7F7F4] sm:text-6xl">
               {event.title}
             </h1>
 
-            <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-7 text-[#71839d] sm:text-base">
+            <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-7 text-[#A3A3A0] sm:text-base">
               {event.description}
             </p>
           </div>
 
           <section className="mt-10">
-            <h2 className="text-xl font-bold text-[#203b65]">
-              Event information
+            <h2 className="font-editorial text-3xl tracking-wide text-[#F7F7F4]">
+              EVENT INFORMATION
             </h2>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="flex gap-4 rounded-2xl border border-[#e7edf6] bg-white p-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff] text-[#3979ec]">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div className="flex gap-4 rounded-xl border border-[rgba(247,247,244,0.12)] bg-[#131313] p-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#1C1B1B] text-[#D7FF00]">
                   <CalendarDays size={22} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#91a0b4]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#A3A3A0]">
                     Date and time
                   </p>
-                  <p className="mt-2 text-sm font-bold leading-6 text-[#203b65]">
+                  <p className="mt-1.5 text-sm font-bold leading-6 text-[#F7F7F4]">
                     {formatEventDate(event.starts_at)}
                   </p>
-                  <p className="mt-1 text-sm text-[#71839d]">
+                  <p className="mt-0.5 text-sm text-[#A3A3A0]">
                     {formatEventTime(event.starts_at)} IST
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-4 rounded-2xl border border-[#e7edf6] bg-white p-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#edf4ff] text-[#3979ec]">
+              <div className="flex gap-4 rounded-xl border border-[rgba(247,247,244,0.12)] bg-[#131313] p-5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#1C1B1B] text-[#D7FF00]">
                   <MapPin size={22} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#91a0b4]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#A3A3A0]">
                     Venue
                   </p>
-                  <p className="mt-2 text-sm font-bold leading-6 text-[#203b65]">
+                  <p className="mt-1.5 text-sm font-bold leading-6 text-[#F7F7F4]">
                     {event.venue}
                   </p>
-                  <p className="mt-1 text-sm text-[#71839d]">
+                  <p className="mt-0.5 text-sm text-[#A3A3A0]">
                     {event.city}, India
                   </p>
                 </div>
@@ -210,11 +217,11 @@ function EventDetails({
             </div>
           </section>
 
-          <section className="mt-8 rounded-2xl border border-[#e7edf6] bg-white p-5 sm:p-6">
-            <h2 className="text-lg font-bold text-[#203b65]">
-              About this event
+          <section className="mt-8 rounded-xl border border-[rgba(247,247,244,0.12)] bg-[#131313] p-5 sm:p-6">
+            <h2 className="font-editorial text-2xl tracking-wide text-[#F7F7F4]">
+              ABOUT THIS EVENT
             </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#71839d]">
+            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#A3A3A0]">
               {event.description}
             </p>
           </section>
@@ -405,24 +412,44 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fff9ef] text-[#24211f]">
-      <header className="spotly-site-header sticky top-0 z-50 border-b backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-5 sm:px-8">
-          <a href="#" className="flex items-center gap-2.5" aria-label="Spotly home"><SpotlyLogo size="md" /></a>
+    <div className="min-h-screen bg-[#050505] text-[#F7F7F4]">
+      <header className="spotly-site-header sticky top-0 z-50 border-b">
+        <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-5 sm:px-8">
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault()
+              setSelectedEvent(null)
+              setShowOrganizerPortal(false)
+              setShowSavedEvents(false)
+              setShowMyBookings(false)
+              setAuthIntent(null)
+            }}
+            className="flex items-center gap-2.5"
+            aria-label="Spotly home"
+          >
+            <SpotlyLogo size="md" />
+          </a>
 
-          <nav className="hidden items-center gap-9 md:flex">
-            <a href="#home-events" className="spotly-nav-link spotly-nav-link-active">Discover</a>
-            <a href="#cities" className="spotly-nav-link">Cities</a>
-            <a href="#about" className="spotly-nav-link">About us</a>
+          <nav className="hidden items-center gap-8 md:flex">
+            <a href="#home-events" className="spotly-nav-link spotly-nav-link-active">
+              Discover
+            </a>
+            <a href="#cities" className="spotly-nav-link">
+              Cities
+            </a>
+            <a href="#about" className="spotly-nav-link">
+              About
+            </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={scrollToEvents}
-              className="spotly-header-explore hidden rounded-full px-4 py-2.5 text-sm font-semibold transition sm:block"
+              className="spotly-header-btn hidden rounded-lg px-3.5 py-2 text-xs font-bold uppercase tracking-wider sm:block"
             >
-              Explore events
+              Explore
             </button>
             <button
               type="button"
@@ -433,12 +460,12 @@ function App() {
                 setShowSavedEvents(true)
               }}
               aria-label={`View ${savedEventItems.length} saved events`}
-              className="spotly-header-saved inline-flex items-center gap-2 rounded-full px-3 py-3 text-sm font-semibold transition"
+              className="spotly-header-btn inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
             >
-              <Heart size={17} />
+              <Heart size={15} />
               <span className="hidden sm:inline">Saved</span>
               {savedEventItems.length > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#edf4ff] px-1.5 text-[10px] font-bold text-[#2864dc]">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded bg-[#D7FF00] px-1.5 text-[10px] font-extrabold text-[#050505]">
                   {savedEventItems.length}
                 </span>
               )}
@@ -456,18 +483,18 @@ function App() {
                 setShowSavedEvents(false)
                 setShowMyBookings(true)
               }}
-              className="spotly-header-saved inline-flex items-center gap-2 rounded-full px-3 py-3 text-sm font-semibold transition"
+              className="spotly-header-btn inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider"
             >
-              <Ticket size={17} />
+              <Ticket size={15} />
               <span className="hidden sm:inline">My bookings</span>
             </button>
 
             <button
               type="button"
               onClick={() => requestAuth('organizer')}
-              className="spotly-header-host inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-bold transition"
+              className="spotly-header-cta inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs"
             >
-              Host an event <ArrowRight size={16} />
+              Host <ArrowRight size={14} />
             </button>
           </div>
         </div>
@@ -507,20 +534,20 @@ function App() {
           onAuthenticated={handleAuthenticated}
         />
       ) : showSavedEvents ? (
-        <main className="min-h-[70vh] bg-[#FAFBFE]">
-          <section className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-16">
+        <main className="min-h-[70vh] bg-[#050505]">
+          <section className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 sm:py-16">
 
             <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
               <div>
                 <p className="section-eyebrow">YOUR COLLECTION</p>
-                <h1 className="section-title mt-2">Saved events</h1>
-                <p className="mt-3 text-sm text-[#7b8da7]">
+                <h1 className="section-title mt-2">SAVED EVENTS</h1>
+                <p className="mt-3 text-sm text-[#A3A3A0]">
                   The experiences you want to come back to.
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="rounded-full bg-[#edf4ff] px-4 py-2 text-xs font-bold text-[#3973d9]">
+                <span className="rounded bg-[#131313] border border-[rgba(247,247,244,0.16)] px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#D7FF00]">
                   {savedEventItems.length} saved
                 </span>
 
@@ -530,7 +557,7 @@ function App() {
                     setShowSavedEvents(false)
                     clearFilters()
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#2864DC] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1E51B8]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#D7FF00] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050505] transition hover:bg-[#E4FF4D]"
                 >
                   Discover events <ArrowRight size={15} />
                 </button>
@@ -708,15 +735,33 @@ function App() {
         />
       )}
 
-      <footer id="about" className="border-t border-[#302044] bg-[#0e0820]">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-7 px-5 py-9 sm:px-8 md:flex-row md:items-center md:justify-between">
-          <a href="#" className="flex items-center gap-2.5" aria-label="Spotly home"><SpotlyLogo size="sm" /></a>
-          <p className="text-sm text-[#8796aa]">
-            Discover more. Experience more. Make it memorable.
-          </p>
-          <p className="text-xs text-[#9aa7b8]">
-            © 2026 Spotly. All rights reserved.
-          </p>
+      <footer id="about" className="border-t border-[rgba(247,247,244,0.12)] bg-[#050505]">
+        <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-12 sm:px-8 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <a href="#" className="inline-flex items-center gap-2.5" aria-label="Spotly home">
+              <SpotlyLogo size="sm" />
+            </a>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-[#A3A3A0]">
+              Sonic Editorial event discovery and atomic ticket reservations across India.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D7FF00]">
+              Platform
+            </p>
+            <ul className="mt-3 space-y-2 text-sm text-[#A3A3A0]">
+              <li><a href="#home-events" className="hover:text-[#F7F7F4]">Explore events</a></li>
+              <li><a href="#cities" className="hover:text-[#F7F7F4]">Cities</a></li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D7FF00]">
+              Legal
+            </p>
+            <p className="mt-3 text-xs text-[#A3A3A0]">
+              © 2026 Spotly. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

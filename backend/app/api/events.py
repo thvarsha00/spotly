@@ -128,16 +128,22 @@ def list_events(
             description="Number of events to skip before returning results.",
         ),
     ] = 0,
+    category: Annotated[
+        str | None,
+        Query(description="Optional genre/category filter."),
+    ] = None,
 ) -> EventListResponse:
-    published_filter = Event.status == "published"
+    filters = [Event.status == "published"]
+    if category is not None and category.strip():
+        filters.append(Event.category == category.strip())
 
     total: int = db.scalar(
-        select(func.count(Event.id)).where(published_filter)
+        select(func.count(Event.id)).where(*filters)
     ) or 0
 
     events = db.scalars(
         select(Event)
-        .where(published_filter)
+        .where(*filters)
         .order_by(Event.starts_at.asc(), Event.id.asc())
         .offset(offset)
         .limit(limit)

@@ -232,6 +232,7 @@ def seed_database() -> Tuple[int, int, int, int]:
                             starts_at=e_data["starts_at"],
                             description=e_data["description"],
                             status=e_data["status"],
+                            category=e_data.get("category", "Music & Concerts"),
                         )
                         session.add(event_record)
                         events_inserted += 1

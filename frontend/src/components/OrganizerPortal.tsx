@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import {
   AlertCircle,
@@ -307,16 +307,16 @@ export default function OrganizerPortal({
       <button
         type="button"
         onClick={onBack}
-        className="mb-7 inline-flex items-center gap-2 rounded-xl border border-[#e5edf8] bg-white px-4 py-3 text-sm font-semibold text-[#42618d] shadow-sm transition hover:border-[#cbdcf5] hover:bg-[#f4f8ff]"
+        className="mb-7 inline-flex items-center gap-2 rounded-xl border border-[rgba(247,247,244,0.14)] bg-[#131313] px-4 py-3 text-sm font-semibold text-[#A3A3A0] shadow-sm transition hover:border-[rgba(247,247,244,0.2)] hover:bg-[#1C1B1B]"
       >
         <ArrowLeft size={17} />
         Back to Spotly
       </button>
 
-      <section className="overflow-hidden rounded-[28px] border border-[#e5edf8] bg-white shadow-sm">
+      <section className="overflow-hidden rounded-[28px] border border-[rgba(247,247,244,0.14)] bg-[#131313] shadow-sm">
         <div className="bg-gradient-to-br from-[#173d78] via-[#2864dc] to-[#6a9df0] px-7 py-9 text-white sm:px-10 sm:py-11">
           <div className="flex items-center gap-3">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/15">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-[#131313]/15">
               <Ticket size={25} />
             </span>
             <div>
@@ -336,7 +336,7 @@ export default function OrganizerPortal({
 
         <div className="p-6 sm:p-10">
           {authStatus === 'checking' && (
-            <div className="flex items-center gap-3 rounded-xl bg-[#f2f6ff] p-5 text-sm font-medium text-[#42618d]">
+            <div className="flex items-center gap-3 rounded-xl bg-[#f2f6ff] p-5 text-sm font-medium text-[#A3A3A0]">
               <ShieldCheck size={19} />
               Verifying your account...
             </div>
@@ -366,7 +366,7 @@ export default function OrganizerPortal({
           {authStatus === 'signed_out' && (
             <div className="mx-auto max-w-[480px]">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#edf4ff] text-[#2864dc]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1C1B1B] text-[#D7FF00]">
                   {authMode === 'register' ? (
                     <UserRound size={21} />
                   ) : (
@@ -374,12 +374,12 @@ export default function OrganizerPortal({
                   )}
                 </span>
                 <div>
-                  <h2 className="text-xl font-extrabold text-[#203b65]">
+                  <h2 className="text-xl font-extrabold text-[#F7F7F4]">
                     {authMode === 'register'
                       ? 'Create an organizer account'
                       : 'Welcome back'}
                   </h2>
-                  <p className="mt-1 text-sm text-[#8192a9]">
+                  <p className="mt-1 text-sm text-[#A3A3A0]">
                     {authMode === 'register'
                       ? 'Register to start creating events.'
                       : 'Sign in to manage your organizer workspace.'}
@@ -396,8 +396,8 @@ export default function OrganizerPortal({
                   }}
                   className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
                     authMode === 'register'
-                      ? 'bg-white text-[#2864dc] shadow-sm'
-                      : 'text-[#71839d]'
+                      ? 'bg-[#131313] text-[#D7FF00] shadow-sm'
+                      : 'text-[#A3A3A0]'
                   }`}
                 >
                   Register
@@ -410,8 +410,8 @@ export default function OrganizerPortal({
                   }}
                   className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
                     authMode === 'login'
-                      ? 'bg-white text-[#2864dc] shadow-sm'
-                      : 'text-[#71839d]'
+                      ? 'bg-[#131313] text-[#D7FF00] shadow-sm'
+                      : 'text-[#A3A3A0]'
                   }`}
                 >
                   Sign in
@@ -422,7 +422,7 @@ export default function OrganizerPortal({
                 <div>
                   <label
                     htmlFor="organizer-email"
-                    className="mb-2 block text-sm font-semibold text-[#42618d]"
+                    className="mb-2 block text-sm font-semibold text-[#A3A3A0]"
                   >
                     Email address
                   </label>
@@ -433,7 +433,7 @@ export default function OrganizerPortal({
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    className="w-full rounded-xl border border-[#dce6f3] bg-white px-4 py-3 text-sm text-[#203b65] outline-none transition focus:border-[#3979ec] focus:ring-4 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-[#dce6f3] bg-[#131313] px-4 py-3 text-sm text-[#F7F7F4] outline-none transition focus:border-[#3979ec] focus:ring-4 focus:ring-blue-100"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -441,7 +441,7 @@ export default function OrganizerPortal({
                 <div>
                   <label
                     htmlFor="organizer-password"
-                    className="mb-2 block text-sm font-semibold text-[#42618d]"
+                    className="mb-2 block text-sm font-semibold text-[#A3A3A0]"
                   >
                     Password
                   </label>
@@ -458,7 +458,7 @@ export default function OrganizerPortal({
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-xl border border-[#dce6f3] bg-white px-4 py-3 text-sm text-[#203b65] outline-none transition focus:border-[#3979ec] focus:ring-4 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-[#dce6f3] bg-[#131313] px-4 py-3 text-sm text-[#F7F7F4] outline-none transition focus:border-[#3979ec] focus:ring-4 focus:ring-blue-100"
                     placeholder="At least 8 characters"
                   />
                 </div>
@@ -473,7 +473,7 @@ export default function OrganizerPortal({
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2864dc] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-100 transition hover:bg-[#1f55c2] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D7FF00] text-[#050505] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-100 transition hover:bg-[#E4FF4D] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {authLoading
                     ? 'Please wait...'
@@ -484,7 +484,7 @@ export default function OrganizerPortal({
                 </button>
               </form>
 
-              <p className="mt-5 text-xs leading-5 text-[#91a0b4]">
+              <p className="mt-5 text-xs leading-5 text-[#A3A3A0]">
                 Registration creates an organizer account. Admin accounts
                 cannot be created through this form.
               </p>
@@ -499,10 +499,10 @@ export default function OrganizerPortal({
                     <ShieldCheck size={22} />
                   </span>
                   <div>
-                    <h2 className="text-lg font-extrabold text-[#203b65]">
+                    <h2 className="text-lg font-extrabold text-[#F7F7F4]">
                       Organizer workspace
                     </h2>
-                    <p className="mt-1 text-sm text-[#8192a9]">
+                    <p className="mt-1 text-sm text-[#A3A3A0]">
                       {profile.email} · {profile.role}
                     </p>
                   </div>
@@ -520,18 +520,18 @@ export default function OrganizerPortal({
               <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <section>
                   <div className="flex items-center gap-2">
-                    <ClipboardList size={20} className="text-[#3979ec]" />
-                    <h3 className="text-xl font-extrabold text-[#203b65]">
+                    <ClipboardList size={20} className="text-[#D7FF00]" />
+                    <h3 className="text-xl font-extrabold text-[#F7F7F4]">
                       Create an event
                     </h3>
                   </div>
-                  <p className="mt-2 text-sm leading-6 text-[#8192a9]">
+                  <p className="mt-2 text-sm leading-6 text-[#A3A3A0]">
                     Enter the event details and create its first ticket tier.
                   </p>
 
                   <form onSubmit={handleCreateEvent} className="mt-6 space-y-5">
                     <div>
-                      <label htmlFor="event-title" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                      <label htmlFor="event-title" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                         Event title
                       </label>
                       <input
@@ -547,7 +547,7 @@ export default function OrganizerPortal({
 
                     <div className="grid gap-5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="event-city" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                        <label htmlFor="event-city" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                           City
                         </label>
                         <input
@@ -561,7 +561,7 @@ export default function OrganizerPortal({
                         />
                       </div>
                       <div>
-                        <label htmlFor="event-venue" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                        <label htmlFor="event-venue" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                           Venue
                         </label>
                         <input
@@ -577,7 +577,7 @@ export default function OrganizerPortal({
                     </div>
 
                     <div>
-                      <label htmlFor="event-start" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                      <label htmlFor="event-start" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                         Event date and time
                       </label>
                       <input
@@ -588,13 +588,13 @@ export default function OrganizerPortal({
                         onChange={(event) => setStartsAt(event.target.value)}
                         className="w-full rounded-xl border border-[#dce6f3] px-4 py-3 text-sm outline-none focus:border-[#3979ec] focus:ring-4 focus:ring-blue-100"
                       />
-                      <p className="mt-2 text-xs text-[#91a0b4]">
+                      <p className="mt-2 text-xs text-[#A3A3A0]">
                         The time is interpreted in your device's local timezone.
                       </p>
                     </div>
 
                     <div>
-                      <label htmlFor="event-description" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                      <label htmlFor="event-description" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                         Event description
                       </label>
                       <textarea
@@ -612,15 +612,15 @@ export default function OrganizerPortal({
 
                     <div className="border-t border-[#edf1f6] pt-5">
                       <div className="flex items-center gap-2">
-                        <Ticket size={19} className="text-[#3979ec]" />
-                        <h4 className="font-bold text-[#203b65]">
+                        <Ticket size={19} className="text-[#D7FF00]" />
+                        <h4 className="font-bold text-[#F7F7F4]">
                           Initial ticket tier
                         </h4>
                       </div>
 
                       <div className="mt-4 grid gap-5 sm:grid-cols-3">
                         <div>
-                          <label htmlFor="tier-name" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                          <label htmlFor="tier-name" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                             Tier name
                           </label>
                           <input
@@ -633,7 +633,7 @@ export default function OrganizerPortal({
                           />
                         </div>
                         <div>
-                          <label htmlFor="tier-price" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                          <label htmlFor="tier-price" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                             Price (₹)
                           </label>
                           <input
@@ -649,7 +649,7 @@ export default function OrganizerPortal({
                           />
                         </div>
                         <div>
-                          <label htmlFor="tier-capacity" className="mb-2 block text-sm font-semibold text-[#42618d]">
+                          <label htmlFor="tier-capacity" className="mb-2 block text-sm font-semibold text-[#A3A3A0]">
                             Ticket capacity
                           </label>
                           <input
@@ -677,7 +677,7 @@ export default function OrganizerPortal({
                     <button
                       type="submit"
                       disabled={creatingEvent}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#2864dc] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-100 transition hover:bg-[#1f55c2] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D7FF00] text-[#050505] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-blue-100 transition hover:bg-[#E4FF4D] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                     >
                       {creatingEvent ? 'Creating draft...' : 'Create draft event'}
                       <CalendarDays size={17} />
@@ -687,7 +687,7 @@ export default function OrganizerPortal({
 
                 <aside className="space-y-4">
                   <div className="rounded-2xl border border-[#dce8fa] bg-[#f3f7ff] p-5">
-                    <div className="flex items-center gap-2 text-[#2864dc]">
+                    <div className="flex items-center gap-2 text-[#D7FF00]">
                       <ShieldCheck size={19} />
                       <h3 className="font-bold">Draft workflow</h3>
                     </div>
@@ -698,9 +698,9 @@ export default function OrganizerPortal({
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#e5edf8] bg-white p-5">
-                    <h3 className="font-bold text-[#203b65]">What happens next?</h3>
-                    <ol className="mt-3 space-y-3 text-sm leading-6 text-[#71839d]">
+                  <div className="rounded-2xl border border-[rgba(247,247,244,0.14)] bg-[#131313] p-5">
+                    <h3 className="font-bold text-[#F7F7F4]">What happens next?</h3>
+                    <ol className="mt-3 space-y-3 text-sm leading-6 text-[#A3A3A0]">
                       <li>1. Create your event and initial ticket tier.</li>
                       <li>2. The backend saves the event as a draft.</li>
                       <li>3. Publishing requires a future publishing workflow.</li>

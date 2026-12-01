@@ -1,85 +1,49 @@
-﻿
-/* =====================================================
-   SPOTLY — OFFICIAL BRAND DESIGN SYSTEM
+﻿/* =====================================================
+   SPOTLY — SONIC EDITORIAL DESIGN SYSTEM
    ===================================================== */
 
 :root {
-  /* Brand palette */
-  --spotly-pink: #F2055D;
-  --spotly-crimson: #A7033F;
-  --spotly-midnight: #00040D;
-  --spotly-navy: #011641;
-  --spotly-blue: #0B4A9A;
-  --spotly-off-white: #F4F6FB;
-  --spotly-white: #FFFFFF;
-  --spotly-pink-light: #FF4D8D;
+  /* Core Surfaces */
+  --spotly-bg: #050505;
+  --spotly-bg-secondary: #131313;
+  --spotly-surface: #1C1B1B;
+  --spotly-surface-hover: #252424;
 
   /* Text */
-  --spotly-text: #00040D;
-  --spotly-muted: #414B5C;
-  --spotly-text-on-dark: #FFFFFF;
-  --spotly-link: #0B4A9A;
+  --spotly-text: #F7F7F4;
+  --spotly-muted: #A3A3A0;
+  --spotly-text-on-lime: #050505;
 
-  /* Surfaces */
-  --spotly-page: #F4F6FB;
-  --spotly-surface: #FFFFFF;
-  --spotly-border: #D8DFEA;
-  --spotly-border-strong: #AAB6C8;
+  /* Brand Accents */
+  --spotly-lime: #D7FF00;
+  --spotly-lime-hover: #E4FF4D;
+  --spotly-violet: #751BFF;
+  --spotly-magenta: #F000A8;
+
+  /* Borders */
+  --spotly-border: rgba(247, 247, 244, 0.12);
+  --spotly-border-strong: rgba(247, 247, 244, 0.24);
+  --spotly-border-lime: rgba(215, 255, 0, 0.45);
 
   /* Typography */
-  --spotly-font-heading: 'Manrope', sans-serif;
-  --spotly-font-body: 'Plus Jakarta Sans', sans-serif;
+  --spotly-font-heading: 'Bebas Neue', sans-serif;
+  --spotly-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Shape */
-  --spotly-radius-sm: 10px;
-  --spotly-radius-md: 16px;
-  --spotly-radius-lg: 24px;
-  --spotly-radius-xl: 32px;
+  --spotly-radius-sm: 4px;
+  --spotly-radius-md: 8px;
+  --spotly-radius-lg: 12px;
+  --spotly-radius-xl: 16px;
 
-  /* Shadows */
-  --spotly-shadow-sm: 0 4px 14px rgba(0, 4, 13, 0.06);
-  --spotly-shadow-md: 0 12px 32px rgba(0, 4, 13, 0.10);
-  --spotly-shadow-lg: 0 24px 56px rgba(0, 4, 13, 0.16);
-
-  --spotly-container: 1240px;
-  --spotly-transition: 180ms ease;
-
-  /* Compatibility aliases for existing components */
-  --spotly-evergreen: #011641;
-  --spotly-indigo: #011641;
-  --spotly-sapphire: #0B4A9A;
-  --spotly-cyan: #0B4A9A;
-  --spotly-frozen: #F4F6FB;
-  --spotly-cream: #F4F6FB;
-  --spotly-warm-white: #FFFFFF;
-  --spotly-beige: #F4F6FB;
-  --spotly-beige-soft: #FFFFFF;
-  --spotly-ink: #00040D;
-  --spotly-lime: #F2055D;
-  --spotly-yellow: #F4F6FB;
-  --spotly-blue-dark: #011641;
-  --spotly-blue-soft: #F4F6FB;
-  --spotly-coral: #F2055D;
-  --spotly-coral-dark: #A7033F;
-  --spotly-line: #D8DFEA;
-
-  /* Homepage compatibility tokens */
-  --home-evergreen: #011641;
-  --home-indigo: #00040D;
-  --home-sapphire: #0B4A9A;
-  --home-cyan: #0B4A9A;
-  --home-frozen: #F4F6FB;
-  --home-white: #FFFFFF;
-  --home-surface: #FFFFFF;
-  --home-text: #00040D;
-  --home-muted: #414B5C;
-  --home-border: #D8DFEA;
-  --home-shadow: 0 12px 32px rgba(0, 4, 13, 0.10);
+  /* Layout */
+  --spotly-container: 1280px;
+  --spotly-transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Base page */
 html {
-  background: var(--spotly-page);
+  background: var(--spotly-bg);
+  color: var(--spotly-text);
   scroll-behavior: smooth;
 }
 
@@ -87,10 +51,11 @@ body {
   margin: 0;
   min-width: 320px;
   color: var(--spotly-text);
-  background: var(--spotly-page);
+  background: var(--spotly-bg);
   font-family: var(--spotly-font-body);
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.6;
+  overflow-x: hidden;
 }
 
 /* Shared typography */
@@ -98,11 +63,17 @@ h1,
 h2,
 h3,
 h4,
+.font-editorial {
+  color: var(--spotly-text);
+  font-family: var(--spotly-font-heading);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+}
+
 h5,
 h6 {
   color: var(--spotly-text);
-  font-family: var(--spotly-font-heading);
-  letter-spacing: normal;
+  font-family: var(--spotly-font-body);
 }
 
 p,
@@ -114,19 +85,14 @@ textarea {
   font-family: var(--spotly-font-body);
 }
 
-/* Links */
-a {
-  color: var(--spotly-link);
-}
-
 /* Accessible keyboard focus */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid var(--spotly-blue);
-  outline-offset: 3px;
+  outline: 2px solid var(--spotly-lime);
+  outline-offset: 2px;
 }
 
 /* Reduced motion accessibility */

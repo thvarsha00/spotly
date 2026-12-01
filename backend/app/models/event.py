@@ -29,6 +29,10 @@ class Event(Base):
             "status IN ('draft', 'pending_review', 'published', 'rejected')",
             name="valid_event_status",
         ),
+        CheckConstraint(
+            "category IN ('Music & Concerts', 'Comedy & Entertainment', 'Technology & Conferences', 'Arts & Creativity', 'Food & Drink', 'Sports & Fitness', 'Lifestyle & Culture')",
+            name="valid_event_category",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -75,6 +79,13 @@ class Event(Base):
         String(20),
         nullable=False,
         default="draft",
+        index=True,
+    )
+    category: Mapped[str] = mapped_column(
+        String(80),
+        nullable=False,
+        default="Music & Concerts",
+        server_default="Music & Concerts",
         index=True,
     )
 
