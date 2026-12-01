@@ -88,3 +88,4 @@ frontend/phase1-theme-backup/
 PROMPTS_phase8b_append.md
 *_INTEGRATION*.txt
 *_INTEGRATION*.txt
+backend/apply_payment_guards.py
