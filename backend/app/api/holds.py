@@ -6,14 +6,15 @@ from sqlalchemy import exists, literal_column, select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.config import settings
 from app.db import get_db
 from app.models import AuditLog, Event, Hold, TicketType, User
 from app.schemas.holds import HoldCreate, HoldResponse
 
 router = APIRouter(prefix="/holds", tags=["holds"])
 
-# Expiry is computed by PostgreSQL, never by Python's clock.
-HOLD_EXPIRY_SQL = "now() + interval '5 minutes'"
+# Expiry is computed by PostgreSQL, using the configured TTL.
+HOLD_EXPIRY_SQL = f"now() + make_interval(secs => {int(settings.HOLD_TTL_SECONDS)})"
 
 
 def _role_name(user: User) -> str:
@@ -61,7 +62,7 @@ def create_hold(
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "Ticket type not found")
             raise HTTPException(status.HTTP_409_CONFLICT, "Not enough tickets available")
 
-        # 2. Insert the hold in the SAME transaction. Expiry = database time + 5 min.
+        # 2. Insert the hold in the SAME transaction. Expiry uses database time.
         hold = Hold(
             id=uuid.uuid4(),
             user_id=current_user.id,
@@ -72,7 +73,7 @@ def create_hold(
         )
         db.add(hold)
         db.flush()
-        db.refresh(hold)  # load DB-computed expires_at / created_at
+        db.refresh(hold)
 
         # 3. Audit log in the SAME transaction.
         db.add(
