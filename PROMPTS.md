@@ -1,4 +1,4 @@
-﻿# Spotly — AI Development & Engineering Log
+# Spotly — AI Development & Engineering Log
 
 **Project:** Spotly
 **Tagline:** Find your event. Claim your spot.
@@ -595,14 +595,14 @@ These requirements must not be represented as completed until implemented and te
 | Phase 5 | Public events and availability API | Implemented, tested, committed locally |
 | Phase 6 | Organizer role, event ownership foundation, admin promotion | Implemented, tested, committed locally |
 | Phase 7 | Organizer event creation and initial ticket tier | Implemented, tested, committed locally |
-| Phase 8A | Atomic ticket hold creation | Implemented and tested; pending commit |
-| Phase 8B | Hold release and automatic expiry | Pending |
-| Phase 9 | Idempotent booking confirmation | Pending |
-| Phase 10 | Booking cancellation and user booking history | Pending |
-| Phase 11 | Audit logs and inventory reconciliation APIs | Pending |
-| Phase 12 | Remaining organizer event management | Pending |
-| Phase 13 | React frontend integration | Pending |
-| Phase 14 | Deployment and production hardening | Pending |
+| Phase 8A | Atomic ticket hold creation | Implemented, tested, and committed |
+| Phase 8B | Hold release and automatic expiry | Implemented, tested, and committed |
+| Phase 9 | Idempotent booking confirmation | Implemented, tested, and committed |
+| Phase 10 | Booking cancellation and user booking history | Implemented, tested, and committed |
+| Phase 11 | Audit logs and inventory reconciliation APIs | Partially implemented; audit logging exists, inventory reconciliation APIs remain pending |
+| Phase 12 | Remaining organizer event management | Partially implemented; organizer applications and event moderation are implemented |
+| Phase 13 | React frontend integration | Implemented and committed; frontend build verified |
+| Phase 14 | Deployment and production hardening | Deployment configured; final production verification pending |
 | Phase 15 | Final testing and challenge submission | Pending |
 
 ---
@@ -635,18 +635,18 @@ Testing uses PostgreSQL-backed integration tests where database behavior matters
 - Hold audit logging and rollback.
 - Concurrent hold creation against limited inventory.
 
-### Latest verification checkpoint
+### Historical verification checkpoints
 
-Phase 8A focused tests:
+**Phase 8A**
+- Focused tests: 22 passed, 0 failed.
+- Complete backend suite at that checkpoint: 108 passed, 0 failed.
 
-- 22 passed.
-- 0 failed.
+**Phase 8B (2026-11-29)**
+- Focused hold lifecycle tests: 34 passed, 0 failed.
+- Complete backend suite: 142 passed, 0 failed.
+- One non-blocking Starlette/AnyIO deprecation warning remained.
 
-Complete backend suite:
-
-- 108 passed.
-- 0 failed.
-- One non-blocking Starlette/AnyIO deprecation warning.
+These are historical test results. They do not imply that the full suite was rerun during the December 1–2 documentation update.
 
 ### Planned critical booking tests
 
@@ -1044,5 +1044,161 @@ AI assistance is used as a development aid. The implementation must still be und
 - A Python worker thread cannot be forcibly terminated. Shutdown requests a stop between batches and waits up to 15 seconds. An in-flight batch completes or rolls back atomically.
 
 **Verification status**
-- The implementation and tests are included in the Phase 8B patch package.
-- Tests have NOT yet been run against the user's project environment or PostgreSQL database. Do not mark Phase 8B complete until focused tests, the full backend suite and `git diff --check` have been run successfully.
+- Focused hold lifecycle tests: **34 passed**.
+- Full backend test suite at the 2026-11-29 verification checkpoint: **142 passed, 0 failed**.
+- One non-blocking Starlette/AnyIO deprecation warning remained.
+- These are historical verification results recorded after testing in the project environment. They do not claim that the suite was rerun during this documentation update.
+
+**Commit Reference**
+- `150476e` - `feat: hold release and automatic TTL expiry sweeper`.
+- This commit includes the release API, lifecycle service, expiry worker, schemas, and lifecycle tests.
+---
+
+# AI-Assisted Development Log: 2026-12-01 to 2026-12-02
+
+The following entries document the subsequent implementation and project work. They summarize the development tasks and outcomes; they are not intended to be verbatim copies of individual AI prompts.
+
+## 2026-12-01 - Booking confirmation, cancellation, and booking history
+
+**Goal:** Complete the customer booking lifecycle after ticket holds are created.
+
+**Implementation**
+- Added booking confirmation and customer booking-account API modules.
+- Implemented idempotent confirmation using a user-scoped idempotency key.
+- Added request consistency handling so reusing a key with different request parameters is rejected.
+- Added booking history and cancellation schemas and endpoints.
+- Added automated tests covering booking behavior, idempotency, ownership, and cancellation.
+
+**Commit Reference**
+- `4fc424b` - `feat: idempotent booking confirmation, cancellation and booking history`.
+
+## 2026-12-01 - Payment order and verification integration
+
+**Goal:** Add a payment integration layer without treating an order creation request as proof of payment.
+
+**Implementation**
+- Added payment persistence models and database migrations.
+- Added payment order creation and payment verification API modules.
+- Added a Razorpay client service and payment verification service.
+- Added configuration settings and automated tests for payment orders, verification, and client behavior.
+- Registered the payment and booking-related routers in the FastAPI application.
+
+**Important limitation**
+- Payment order creation and verification code being present does not mean live payments are enabled.
+- The project configuration checkpoint used `PAYMENTS_ENABLED=False`. Do not describe the application as processing live payments unless that configuration and the deployed payment flow have subsequently been verified.
+
+**Commit References**
+- `74a0741` - `feat: organizer accounts and event approval workflow` (also contains the payment integration files).
+- `21128a8` - `chore: register new routers and expiry lifespan`.
+
+## 2026-12-01 - React frontend and customer/organizer workflows
+
+**Goal:** Provide a usable web interface for customers and event organizers.
+
+**Implementation**
+- Added the React, TypeScript, and Vite frontend.
+- Added authentication and registration screens.
+- Added event browsing and the booking interface.
+- Added hold countdown and booking interaction components.
+- Added customer booking history and an organizer portal.
+- Added the Spotly logo component and frontend branding styles.
+
+**Commit Reference**
+- `680ba31` - `feat: React frontend with booking, My Bookings and organizer portal`.
+
+## 2026-12-01 - Frontend navigation and visual redesign checkpoint
+
+**Goal:** Refine the frontend layout and navigation while retaining the existing application workflows.
+
+**Implementation**
+- Updated the main application layout and navigation.
+- Refined authentication, booking, and booking-history screens.
+- Updated frontend entry-point integration.
+- Included the event-category migration adjustment.
+
+**Commit Reference**
+- `1412fbf` - `checkpoint: sonic editorial frontend and navigation`.
+
+## 2026-12-01 - Organizer applications and admin event moderation
+
+**Goal:** Introduce a controlled organizer onboarding and event approval workflow.
+
+**Implementation**
+- Added organizer application persistence and schemas.
+- Added organizer application submission and review APIs.
+- Extended the admin API for organizer and event moderation actions.
+- Updated user roles and authentication-related behavior.
+- Extended event creation and publication behavior to support moderation.
+- Added the event moderation workspace to the frontend.
+- Added ticket PDF generation support.
+- Added automated tests for organizer applications and event moderation.
+
+**Workflow**
+- Organizer applications and event submissions are subject to the configured review process.
+- Do not describe an event as publicly available merely because an organizer created it; its moderation/publication state matters.
+
+**Commit References**
+- `74a0741` - organizer account and approval workflow foundation.
+- `6b7ff06` - `Complete organizer approval and event moderation workflow`.
+
+## 2026-12-01 - Event catalogue and frontend expansion
+
+**Goal:** Expand event discovery and improve the browsing experience.
+
+**Implementation**
+- Added event category support.
+- Expanded the seeded demo event catalogue to 49+ events.
+- Updated the frontend event discovery experience and visual presentation.
+- Continued the Sonic Editorial interface direction.
+
+**Commit Reference**
+- `3dcccd5` - `feat(events): add event categories, 49+ seeded demo events, and Sonic Editorial UI`.
+
+## 2026-12-02 - Seed validation and registration corrections
+
+**Goal:** Fix issues found during application integration and testing.
+
+**Implementation**
+- Added seed-event category validation and corresponding tests.
+- Corrected the customer registration payload in the frontend.
+
+**Commit References**
+- `06237c8` - `Fix seed event category validation`.
+- `131d3f9` - `Fix customer registration payload`.
+
+## 2026-12-02 - Deployment-related commits and Spotly branding
+
+**Goal:** Complete deployment-related repository updates and make the browser tab reflect the Spotly identity.
+
+**Implementation**
+- Added the Spotly brand logo to the browser favicon.
+- Created deployment-trigger commits for the frontend hosting workflow.
+- These commits document deployment-related actions; they should not be treated as independent proof that every production feature was tested end to end.
+
+**Commit References**
+- `10bed9a` - `Trigger Vercel production deployment`.
+- `73760fc` - `Trigger deployment with verified Git author`.
+- `02c7c68` - `Update browser favicon with Spotly brand logo`.
+
+## 2026-12-02 - README and application screenshots
+
+**Goal:** Make the repository easier to evaluate, understand, and run.
+
+**Implementation**
+- Expanded the root README with project information and setup/deployment documentation.
+- Added application screenshots:
+  - `docs/screenshots/spotly-homepage.jpeg`
+  - `docs/screenshots/spotly-events.jpeg`
+- Included the screenshots in the repository documentation.
+
+**Commit Reference**
+- `e038861` - `Improve project README and add application screenshots`.
+
+## Documentation and verification rules
+
+- Commit references above identify the recorded implementation history.
+- A commit containing tests does not, by itself, prove those tests passed.
+- Preserve exact test results and dates when documenting verification.
+- Keep mock or disabled payment behavior distinct from live payment processing.
+- Keep local development, deployed availability, and production end-to-end verification as separate claims.
+- Do not record credentials, API secrets, database connection strings, or private tokens in this file.
