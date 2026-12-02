@@ -87,6 +87,19 @@ def validate_seed_data(data: Any) -> List[Dict[str, Any]]:
         if event.get("status") not in ("draft", "published"):
             raise ValueError(f"Invalid status '{event.get('status')}' for event '{event['title']}'")
 
+        category = event.get("category", "Music & Concerts")
+        allowed_categories = {
+            "Music & Concerts",
+            "Technology & Conferences",
+            "Comedy & Entertainment",
+            "Arts & Creativity",
+            "Food & Drink",
+            "Sports & Fitness",
+            "Lifestyle & Culture",
+        }
+        if not isinstance(category, str) or category not in allowed_categories:
+            raise ValueError(f"Invalid category '{category}' for event '{event['title']}'")
+
         tiers = event.get("ticket_types")
         if not isinstance(tiers, list) or len(tiers) == 0:
             raise ValueError(f"Event '{event['title']}' must have a non-empty 'ticket_types' list.")
@@ -160,6 +173,7 @@ def validate_seed_data(data: Any) -> List[Dict[str, Any]]:
             "starts_at": starts_at,
             "description": event["description"].strip(),
             "status": event["status"],
+            "category": category,
             "ticket_types": validated_tiers,
         })
 

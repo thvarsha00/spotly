@@ -18,6 +18,38 @@ class TestSeedValidation(unittest.TestCase):
         total_tiers = sum(len(e["ticket_types"]) for e in validated)
         self.assertEqual(total_tiers, 98)
 
+    def test_preserve_event_categories(self):
+        """Verify that all seven event categories survive seed validation."""
+        validated = validate_seed_data(VALID_FIXTURE)
+        categories = {event["category"] for event in validated}
+        self.assertEqual(len(categories), 7)
+        self.assertEqual(
+            {event["category"] for event in validated},
+            {
+                "Music & Concerts",
+                "Technology & Conferences",
+                "Comedy & Entertainment",
+                "Arts & Creativity",
+                "Food & Drink",
+                "Sports & Fitness",
+                "Lifestyle & Culture",
+            },
+        )
+
+    def test_reject_unsupported_event_category(self):
+        """Verify that unsupported event categories are rejected."""
+        data = copy.deepcopy(VALID_FIXTURE)
+        data[0]["category"] = "Unknown Category"
+        with self.assertRaises(ValueError) as ctx:
+            validate_seed_data(data)
+        self.assertIn("Invalid category", str(ctx.exception))
+
+    def test_default_missing_event_category(self):
+        """Verify that events without a category use the legacy default."""
+        data = copy.deepcopy(VALID_FIXTURE)
+        data[0].pop("category")
+        validated = validate_seed_data(data)
+        self.assertEqual(validated[0]["category"], "Music & Concerts")
     def test_reject_naive_timestamp(self):
         """Verify that starts_at without timezone offset is rejected."""
         data = copy.deepcopy(VALID_FIXTURE)
