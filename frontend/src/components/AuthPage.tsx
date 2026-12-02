@@ -1,4 +1,4 @@
-﻿import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import axios from 'axios'
 import {
   ArrowLeft,
@@ -111,7 +111,6 @@ export default function AuthPage({
           {
             email: email.trim(),
             password,
-            role,
           },
           { timeout: 15000 },
         )
