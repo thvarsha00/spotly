@@ -110,3 +110,4 @@ neon.ts
 
 # Local recovered test notes
 /backend/recovered_organizer_tests.txt
+.vercel
