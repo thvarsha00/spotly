@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+﻿import { useState, type FormEvent } from 'react'
 import axios from 'axios'
 import {
+  ArrowLeft,
   ArrowRight,
   CalendarDays,
   Eye,
@@ -66,6 +67,7 @@ function getApiError(error: unknown): string {
     return `Request failed (${error.response.status}). Please try again.`
   }
 
+  if (error instanceof Error) return error.message
   return 'Something went wrong. Please try again.'
 }
 
@@ -73,6 +75,7 @@ export default function AuthPage({
   apiBaseUrl,
   initialRole,
   initialMode = 'register',
+  onBack,
   onAuthenticated,
 }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>(initialMode)
@@ -155,32 +158,35 @@ export default function AuthPage({
     }
   }
 
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode)
+    setError('')
+  }
+
   return (
     <main
-      className="min-h-screen bg-[#050505] p-3 sm:p-5 lg:p-7"
+      className="min-h-screen bg-[#050505] p-0 sm:p-4 lg:p-6"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1440px] overflow-hidden rounded-[28px] bg-[#131313] shadow-[0_18px_60px_rgba(65,45,25,0.09)] lg:min-h-[calc(100vh-56px)] lg:grid-cols-[1.02fr_0.98fr]">
+      <div className="mx-auto grid min-h-screen max-w-[1440px] overflow-hidden bg-[#0B0B0B] sm:min-h-[calc(100vh-32px)] sm:rounded-[28px] sm:border sm:border-white/[0.07] lg:min-h-[calc(100vh-48px)] lg:grid-cols-[1fr_0.92fr]">
 
-        {/* LEFT: PLAYFUL EDITORIAL POSTER */}
-        <section className="relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-[#F4EDE1] p-6 sm:p-10 lg:min-h-[780px] lg:p-12 xl:p-14">
+        {/* LEFT: DARK EDITORIAL BRAND PANEL */}
+        <section className="relative flex min-h-[360px] flex-col justify-between overflow-hidden border-b border-white/[0.07] bg-[#0B0B0B] p-6 sm:p-10 lg:min-h-[820px] lg:border-b-0 lg:border-r lg:p-12 xl:p-14">
 
-          <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[#D7FF00] text-[#050505]/50 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-[#D7FF00] text-[#050505]/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-24 right-10 h-56 w-56 rounded-full bg-[#4C7DFF]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-[#D7FF00]/[0.09] blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-[#D7FF00]/[0.06] blur-[100px]" />
 
           <div className="relative z-10 flex items-center justify-between">
             <SpotlyLogo size="md" />
 
-            <span className="hidden items-center gap-2 rounded-full bg-[#131313]/75 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#5A403D] shadow-sm sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4D4CE] sm:inline-flex">
               <span className="h-2 w-2 rounded-full bg-[#D7FF00]" />
               Made for real moments
             </span>
           </div>
 
           <div className="relative z-10 mx-auto w-full max-w-[570px] py-12 lg:py-8">
-
-            <div className="mb-6 inline-flex -rotate-2 items-center gap-2 rounded-full bg-[#D7FF00] text-[#050505] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#F7F7F4] shadow-sm">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#D7FF00]/20 bg-[#D7FF00]/[0.08] px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#D7FF00]">
               <Zap size={14} fill="currentColor" />
               Your next adventure starts here
             </div>
@@ -190,29 +196,27 @@ export default function AuthPage({
               style={{ fontFamily: "'Rubik', sans-serif" }}
             >
               Find your people.
-              <span className="mt-1 block text-[#D7FF00]">
+              <span className="mt-2 block text-[#D7FF00]">
                 Find your moment.
               </span>
             </h1>
 
-            <p className="mt-6 max-w-[420px] text-sm leading-7 text-[#A3A3A0] sm:text-base">
+            <p className="mt-6 max-w-[420px] text-sm leading-7 text-[#B0B0AA] sm:text-base">
               From live music and creative workshops to unforgettable
               experiences. Your next favourite memory is closer than you think.
             </p>
 
-            {/* Decorative ticket illustration */}
+            {/* Ticket illustration */}
             <div className="relative mx-auto mt-12 max-w-[440px] sm:mt-16">
+              <div className="absolute -inset-3 rotate-3 rounded-[28px] border border-[#D7FF00]/20 bg-[#D7FF00]/[0.06]" />
 
-              <div className="absolute -inset-4 rotate-3 rounded-[28px] bg-[#D7FF00] text-[#050505]/10" />
+              <div className="relative -rotate-2 rounded-[20px] border border-white/10 bg-[#151515] p-5 shadow-2xl transition-transform duration-300 hover:rotate-0 sm:p-7">
+                <div className="absolute -left-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-r border-[#0B0B0B] bg-[#0B0B0B]" />
+                <div className="absolute -right-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full border-l border-[#0B0B0B] bg-[#0B0B0B]" />
 
-              <div className="relative -rotate-2 rounded-[20px] bg-[#131313] p-5 shadow-[0_16px_40px_rgba(50,35,20,0.12)] transition-transform duration-300 hover:rotate-0 sm:p-7">
-
-                <div className="absolute -left-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full bg-[#F4EDE1]" />
-                <div className="absolute -right-3 top-1/2 h-7 w-7 -translate-y-1/2 rounded-full bg-[#F4EDE1]" />
-
-                <div className="flex items-center justify-between border-b-2 border-dashed border-[#E8DFD1] pb-5">
+                <div className="flex items-center justify-between border-b border-dashed border-white/15 pb-5">
                   <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#A3A3A0]">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#92928C]">
                       YOUR SPOTLY PASS
                     </p>
                     <h3
@@ -223,14 +227,14 @@ export default function AuthPage({
                     </h3>
                   </div>
 
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D7FF00] text-[#050505] text-white">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D7FF00] text-[#050505]">
                     <Ticket size={25} />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-5">
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#A3A3A0]">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#92928C]">
                       THE PLAN
                     </p>
                     <p className="mt-1 text-sm font-bold text-[#F7F7F4]">
@@ -239,48 +243,56 @@ export default function AuthPage({
                   </div>
 
                   <div className="flex -space-x-2">
-                    <span className="h-9 w-9 rounded-full border-[3px] border-[#131313] bg-[#FF8FC7]" />
-                    <span className="h-9 w-9 rounded-full border-[3px] border-[#131313] bg-[#4C7DFF]" />
-                    <span className="h-9 w-9 rounded-full border-[3px] border-[#131313] bg-[#D7FF00]" />
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-[#131313] bg-[#D7FF00] text-[#050505] text-xs font-extrabold text-[#F7F7F4]">
+                    <span className="h-9 w-9 rounded-full border-[3px] border-[#151515] bg-[#FF8FC7]" />
+                    <span className="h-9 w-9 rounded-full border-[3px] border-[#151515] bg-[#4C7DFF]" />
+                    <span className="h-9 w-9 rounded-full border-[3px] border-[#151515] bg-[#D7FF00]" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-[#151515] bg-[#292929] text-xs font-extrabold text-[#F7F7F4]">
                       +
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="absolute -right-2 -top-7 rotate-6 rounded-full bg-[#4C7DFF] px-4 py-2 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-md sm:-right-8">
+              <div className="absolute -right-2 -top-7 rotate-6 rounded-full border border-white/10 bg-[#202020] px-4 py-2 text-[10px] font-extrabold uppercase tracking-wider text-[#F7F7F4] shadow-lg sm:-right-8">
                 Make some memories!
               </div>
 
-              <div className="absolute -bottom-7 -left-2 -rotate-6 rounded-full bg-[#D7FF00] px-4 py-2 text-[10px] font-extrabold uppercase tracking-wider text-[#F7F7F4] shadow-md sm:-left-8">
+              <div className="absolute -bottom-7 -left-2 -rotate-6 rounded-full bg-[#D7FF00] px-4 py-2 text-[10px] font-extrabold uppercase tracking-wider text-[#050505] shadow-lg sm:-left-8">
                 Your seat is waiting
               </div>
             </div>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between gap-3 pt-8 text-[10px] font-semibold text-[#A3A3A0]">
+          <div className="relative z-10 flex items-center justify-between gap-3 pt-8 text-[10px] font-semibold text-[#85857F]">
             <span>Discover. Show up. Experience more.</span>
             <span>© 2026 Spotly</span>
           </div>
         </section>
 
-        {/* RIGHT: AUTHENTICATION FORM */}
-        <section className="flex min-h-[650px] flex-col justify-center bg-[#131313] px-5 py-10 sm:px-12 lg:px-12 xl:px-16">
-
+        {/* RIGHT: AUTH FORM */}
+        <section className="flex min-h-[700px] flex-col justify-center bg-[#101010] px-5 py-10 sm:px-12 lg:min-h-[820px] lg:px-12 xl:px-16">
           <div className="mx-auto w-full max-w-[460px]">
+
+            <button
+              type="button"
+              onClick={onBack}
+              className="mb-9 inline-flex items-center gap-2 rounded-lg text-xs font-semibold text-[#A3A3A0] transition hover:text-[#D7FF00]"
+            >
+              <ArrowLeft size={15} />
+              Back to Spotly
+            </button>
 
             <div className="mb-8 flex items-center justify-between">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#B52420]">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#D7FF00]">
                   SPOTLY MEMBERSHIP
                 </p>
-                <p className="mt-1 text-xs text-[#A3A3A0]">
+                <p className="mt-2 text-xs text-[#A3A3A0]">
                   A little closer to your next experience
                 </p>
               </div>
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0ED] text-[#B52420]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#D7FF00]/20 bg-[#D7FF00]/[0.08] text-[#D7FF00]">
                 <Sparkles size={21} />
               </div>
             </div>
@@ -300,18 +312,15 @@ export default function AuthPage({
               </p>
             </div>
 
-            {/* Sign up / Login tabs */}
-            <div className="mb-7 flex rounded-full bg-[#FAF3E7] p-1.5">
+            {/* Signup / login switch */}
+            <div className="mb-7 flex rounded-2xl border border-white/[0.08] bg-[#080808] p-1.5">
               <button
                 type="button"
-                onClick={() => {
-                  setMode('register')
-                  setError('')
-                }}
-                className={`flex-1 rounded-full px-4 py-3 text-sm font-bold transition-all ${
+                onClick={() => switchMode('register')}
+                className={`flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all ${
                   isRegister
-                    ? 'bg-[#131313] text-[#F7F7F4] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
-                    : 'text-[#A3A3A0] hover:text-[#F7F7F4]'
+                    ? 'bg-[#D7FF00] text-[#050505] shadow-lg shadow-[#D7FF00]/10'
+                    : 'text-[#A3A3A0] hover:bg-white/[0.05] hover:text-[#F7F7F4]'
                 }`}
               >
                 Sign up
@@ -319,24 +328,21 @@ export default function AuthPage({
 
               <button
                 type="button"
-                onClick={() => {
-                  setMode('login')
-                  setError('')
-                }}
-                className={`flex-1 rounded-full px-4 py-3 text-sm font-bold transition-all ${
+                onClick={() => switchMode('login')}
+                className={`flex-1 rounded-xl px-4 py-3 text-sm font-bold transition-all ${
                   !isRegister
-                    ? 'bg-[#131313] text-[#F7F7F4] shadow-[0_2px_8px_rgba(26,26,26,0.09)]'
-                    : 'text-[#A3A3A0] hover:text-[#F7F7F4]'
+                    ? 'bg-[#D7FF00] text-[#050505] shadow-lg shadow-[#D7FF00]/10'
+                    : 'text-[#A3A3A0] hover:bg-white/[0.05] hover:text-[#F7F7F4]'
                 }`}
               >
                 Log in
               </button>
             </div>
 
-            {/* Account role */}
+            {/* Role selection */}
             {isRegister && (
               <div className="mb-6">
-                <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#A3A3A0]">
+                <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.13em] text-[#B0B0AA]">
                   I'M HERE TO
                 </p>
 
@@ -344,16 +350,17 @@ export default function AuthPage({
                   <button
                     type="button"
                     onClick={() => setRole('customer')}
-                    className={`rounded-2xl border-2 p-4 text-left transition-all ${
+                    aria-pressed={role === 'customer'}
+                    className={`rounded-2xl border p-4 text-left transition-all ${
                       role === 'customer'
-                        ? 'border-[#4C7DFF] bg-[#EEF2FF]'
-                        : 'border-[#E8DFD1] bg-[#131313] hover:border-[#4C7DFF]/50'
+                        ? 'border-[#D7FF00] bg-[#D7FF00]/[0.07] ring-1 ring-[#D7FF00]/20'
+                        : 'border-white/10 bg-[#171717] hover:border-white/25'
                     }`}
                   >
-                    <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-xl ${
+                    <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${
                       role === 'customer'
-                        ? 'bg-[#4C7DFF] text-white'
-                        : 'bg-[#DBE1FF] text-[#0B51D3]'
+                        ? 'bg-[#D7FF00] text-[#050505]'
+                        : 'bg-white/[0.07] text-[#C7C7C0]'
                     }`}>
                       <Ticket size={18} />
                     </span>
@@ -363,21 +370,27 @@ export default function AuthPage({
                     <span className="mt-1 block text-[11px] text-[#A3A3A0]">
                       Find your next event
                     </span>
+                    {role === 'customer' && (
+                      <span className="mt-3 block text-[9px] font-extrabold uppercase tracking-wider text-[#D7FF00]">
+                        Selected
+                      </span>
+                    )}
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setRole('organizer')}
-                    className={`rounded-2xl border-2 p-4 text-left transition-all ${
+                    aria-pressed={role === 'organizer'}
+                    className={`rounded-2xl border p-4 text-left transition-all ${
                       role === 'organizer'
-                        ? 'border-[#FF5A4E] bg-[#FFF0ED]'
-                        : 'border-[#E8DFD1] bg-[#131313] hover:border-[#FF5A4E]/50'
+                        ? 'border-[#D7FF00] bg-[#D7FF00]/[0.07] ring-1 ring-[#D7FF00]/20'
+                        : 'border-white/10 bg-[#171717] hover:border-white/25'
                     }`}
                   >
-                    <span className={`mb-2 flex h-9 w-9 items-center justify-center rounded-xl ${
+                    <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${
                       role === 'organizer'
-                        ? 'bg-[#D7FF00] text-[#050505] text-white'
-                        : 'bg-[#FFDAD6] text-[#B52420]'
+                        ? 'bg-[#D7FF00] text-[#050505]'
+                        : 'bg-white/[0.07] text-[#C7C7C0]'
                     }`}>
                       <Sparkles size={18} />
                     </span>
@@ -387,23 +400,30 @@ export default function AuthPage({
                     <span className="mt-1 block text-[11px] text-[#A3A3A0]">
                       Bring people together
                     </span>
+                    {role === 'organizer' && (
+                      <span className="mt-3 block text-[9px] font-extrabold uppercase tracking-wider text-[#D7FF00]">
+                        Selected
+                      </span>
+                    )}
                   </button>
                 </div>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label
                   htmlFor="spotly-auth-email"
-                  className="mb-2 block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A403D]"
+                  className="mb-2 block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#D4D4CE]"
                 >
                   Email address
                 </label>
 
-                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-[#131313] focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A3A3A0] transition-colors group-focus-within:text-[#4C7DFF]" size={19} />
+                <div className="group relative rounded-xl border border-white/10 bg-[#080808] transition-all focus-within:border-[#D7FF00]/60 focus-within:ring-2 focus-within:ring-[#D7FF00]/10">
+                  <Mail
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#92928C] transition-colors group-focus-within:text-[#D7FF00]"
+                    size={18}
+                  />
 
                   <input
                     id="spotly-auth-email"
@@ -414,29 +434,32 @@ export default function AuthPage({
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="you@example.com"
-                    className="w-full rounded-2xl bg-transparent py-4 pl-12 pr-4 text-sm text-[#F7F7F4] outline-none placeholder:text-[#A9958C]"
+                    className="w-full rounded-xl bg-transparent py-4 pl-12 pr-4 text-sm text-[#F7F7F4] outline-none placeholder:text-[#777770]"
                   />
                 </div>
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <label
                     htmlFor="spotly-auth-password"
-                    className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#5A403D]"
+                    className="block text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#D4D4CE]"
                   >
                     Password
                   </label>
 
                   {isRegister && (
-                    <span className="text-[10px] font-medium text-[#A3A3A0]">
+                    <span className="text-[10px] font-medium text-[#92928C]">
                       At least 8 characters
                     </span>
                   )}
                 </div>
 
-                <div className="group relative rounded-2xl bg-[#FAF3E7] transition-all focus-within:bg-[#131313] focus-within:ring-2 focus-within:ring-[#4C7DFF]/30">
-                  <LockKeyhole className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A3A3A0] transition-colors group-focus-within:text-[#4C7DFF]" size={19} />
+                <div className="group relative rounded-xl border border-white/10 bg-[#080808] transition-all focus-within:border-[#D7FF00]/60 focus-within:ring-2 focus-within:ring-[#D7FF00]/10">
+                  <LockKeyhole
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#92928C] transition-colors group-focus-within:text-[#D7FF00]"
+                    size={18}
+                  />
 
                   <input
                     id="spotly-auth-password"
@@ -448,14 +471,14 @@ export default function AuthPage({
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Enter your password"
-                    className="w-full rounded-2xl bg-transparent py-4 pl-12 pr-12 text-sm text-[#F7F7F4] outline-none placeholder:text-[#A9958C]"
+                    className="w-full rounded-xl bg-transparent py-4 pl-12 pr-12 text-sm text-[#F7F7F4] outline-none placeholder:text-[#777770]"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword((value) => !value)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#A3A3A0] transition hover:text-[#B52420]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#92928C] transition hover:text-[#D7FF00]"
                   >
                     {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>
@@ -465,15 +488,15 @@ export default function AuthPage({
               {error && (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-[#FFB4AB] bg-[#FFDAD6]/50 px-4 py-3 text-sm leading-6 text-[#93000A]"
+                  className="rounded-xl border border-red-400/30 bg-red-400/[0.08] px-4 py-3 text-sm leading-6 text-red-300"
                 >
                   {error}
                 </div>
               )}
 
-              <div className="flex items-start gap-3 rounded-2xl bg-[#F4EDE1] p-4">
-                <ShieldCheck className="mt-0.5 shrink-0 text-[#0B51D3]" size={19} />
-                <p className="text-xs leading-5 text-[#A3A3A0]">
+              <div className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+                <ShieldCheck className="mt-0.5 shrink-0 text-[#D7FF00]" size={19} />
+                <p className="text-xs leading-5 text-[#B0B0AA]">
                   Your account is protected. Your selected role determines
                   which Spotly features you can access.
                 </p>
@@ -482,7 +505,7 @@ export default function AuthPage({
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex w-full items-center justify-center gap-3 rounded-full bg-[#D7FF00] text-[#050505] px-6 py-4 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(181,36,32,0.18)] transition-all duration-200 hover:-translate-y-1 hover:bg-[#B52420] hover:shadow-[0_12px_24px_rgba(181,36,32,0.22)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#D7FF00] px-6 py-4 text-sm font-extrabold text-[#050505] shadow-lg shadow-[#D7FF00]/10 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#E5FF4D] hover:shadow-xl hover:shadow-[#D7FF00]/15 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading
                   ? 'Please wait...'
@@ -491,12 +514,15 @@ export default function AuthPage({
                     : 'Log in to Spotly'}
 
                 {!loading && (
-                  <ArrowRight className="transition-transform group-hover:translate-x-1" size={18} />
+                  <ArrowRight
+                    className="transition-transform group-hover:translate-x-1"
+                    size={18}
+                  />
                 )}
               </button>
             </form>
 
-            <div className="mt-7 flex items-center justify-center gap-5 border-t border-[#E8DFD1] pt-6 text-[10px] font-semibold text-[#A3A3A0]">
+            <div className="mt-8 flex items-center justify-center gap-5 border-t border-white/[0.08] pt-6 text-[10px] font-semibold text-[#92928C]">
               <span className="flex items-center gap-1.5">
                 <Ticket size={14} />
                 Discover
@@ -510,7 +536,6 @@ export default function AuthPage({
                 Remember
               </span>
             </div>
-
           </div>
         </section>
       </div>

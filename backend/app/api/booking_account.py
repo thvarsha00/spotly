@@ -1,4 +1,4 @@
-﻿"""Customer booking history and safe booking cancellation endpoints."""
+"""Customer booking history and safe booking cancellation endpoints."""
 
 import uuid
 
@@ -79,6 +79,10 @@ def get_my_bookings(
             ticket_type_name=ticket.name,
             event_id=event.id,
             event_title=event.title,
+            ticket_price_paise=ticket.price_paise,
+            event_city=event.city,
+            event_venue=event.venue,
+            event_starts_at=event.starts_at,
             qty=booking.qty,
             status=booking.status,
             created_at=booking.created_at,

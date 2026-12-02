@@ -1,4 +1,4 @@
-from typing import Annotated
+﻿from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -18,16 +18,15 @@ router = APIRouter(prefix="/auth", tags=["auth"])
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Register a new customer or organizer",
+    summary="Register a new customer account",
 )
 def register(
     req: RegisterRequest,
     db: Annotated[Session, Depends(get_db)],
 ):
     """
-    Register a customer or organizer account.
-    The schema permits only customer and organizer roles; admin registration is forbidden.
-    Defaults to customer when no role is supplied.
+    Public registration always creates a customer account.
+    Role assignment is handled only through authorized administrative workflows.
     Rejects duplicate email addresses with HTTP 409 Conflict.
     Handles concurrent race conditions via PostgreSQL unique constraint with safe rollback.
     Never returns password hashes.
@@ -43,7 +42,7 @@ def register(
     new_user = User(
         email=req.email,
         password_hash=hash_password(req.password),
-        role=req.role,  # Only customer/organizer accepted by the schema
+        role="customer",
     )
     db.add(new_user)
     try:
@@ -126,3 +125,4 @@ def admin_verify(
 ):
     """Probe endpoint verifying admin authorization."""
     return admin_user
+

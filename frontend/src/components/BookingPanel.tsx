@@ -1,6 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import axios from 'axios'
-import { Clock3, Ticket, UserRound, X } from 'lucide-react'
+import { downloadTicketPdf } from '../utils/ticketPdf'
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Download,
+  MapPin,
+  Sparkles,
+  Ticket,
+  UserRound,
+  X,
+} from 'lucide-react'
 
 type TicketTier = {
   id: string
@@ -39,11 +51,15 @@ type Booking = {
 type BookingPanelProps = {
   eventId: string
   eventTitle: string
-  ticketTiers: TicketTier[]
+    eventCity: string
+  eventVenue: string
+  eventStartsAt: string
+ticketTiers: TicketTier[]
   apiBaseUrl: string
   authToken: string
   onRequestAuth: () => void
   onSignedOut: () => void
+  onViewBookings: () => void
   onInventoryChanged?: () => void
 }
 
@@ -111,11 +127,15 @@ function getOrCreateIdempotencyKey(holdId: string): string {
 export default function BookingPanel({
   eventId,
   eventTitle,
+  eventCity,
+  eventVenue,
+  eventStartsAt,
   ticketTiers,
   apiBaseUrl,
   authToken,
   onRequestAuth,
   onSignedOut,
+  onViewBookings,
   onInventoryChanged,
 }: BookingPanelProps) {
   const holdStorageKey = `${HOLD_KEY}:${eventId}`
@@ -135,13 +155,13 @@ export default function BookingPanel({
   // Keep the input as a string so users can temporarily clear it while typing.
   const [quantity, setQuantity] = useState('1')
 
-  const [token, setToken] = useState(
-    () => localStorage.getItem(TOKEN_KEY) ?? '',
-  )
+  const token = authToken
+  const onInventoryChangedRef = useRef(onInventoryChanged)
 
   useEffect(() => {
-    setToken(authToken)
-  }, [authToken])
+    onInventoryChangedRef.current = onInventoryChanged
+  }, [onInventoryChanged])
+
   const [activeHold, setActiveHold] = useState<Hold | null>(() => {
     const stored = readStoredHold(holdStorageKey)
     return stored?.status === 'active' ? stored : null
@@ -188,7 +208,7 @@ export default function BookingPanel({
 
       if (seconds <= 0) {
         setActiveHold(null)
-      onInventoryChanged?.()
+        onInventoryChangedRef.current?.()
         sessionStorage.removeItem(holdStorageKey)
         sessionStorage.removeItem(
           `${IDEMPOTENCY_KEY_PREFIX}:${activeHold.id}`,
@@ -247,7 +267,6 @@ export default function BookingPanel({
         err.response?.status === 401
       ) {
         localStorage.removeItem(TOKEN_KEY)
-        setToken('')
         onSignedOut()
       }
 
@@ -313,7 +332,6 @@ export default function BookingPanel({
         err.response?.status === 401
       ) {
         localStorage.removeItem(TOKEN_KEY)
-        setToken('')
         onSignedOut()
         setError('Your session has expired. Please sign in again.')
       } else {
@@ -380,7 +398,6 @@ export default function BookingPanel({
     }
 
     localStorage.removeItem(TOKEN_KEY)
-        setToken('')
         onSignedOut()
     setNotice('You have signed out.')
     setError('')
@@ -525,60 +542,158 @@ export default function BookingPanel({
         </div>
       )}
 
-      {booking ? (
-        <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#1C1B1B] p-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#131313] text-[#D7FF00]">
-              <Ticket size={20} />
+      {booking ? createPortal((
+        <div className="fixed inset-0 z-[100] flex min-h-screen w-full items-center justify-center overflow-y-auto bg-[#050505] p-5 sm:p-8"><div className="relative my-auto w-full max-w-4xl overflow-hidden rounded-3xl border border-[#D7FF00]/25 bg-[#131313] p-6 shadow-2xl shadow-[#D7FF00]/5 sm:p-10">
+          <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-[#D7FF00]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32 rounded-full bg-[#F000A8]/10 blur-3xl" />
+
+          <div className="relative text-center">
+            <div className="relative mx-auto mb-5 flex h-20 w-20 animate-bounce items-center justify-center rounded-full bg-[#D7FF00]/10">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D7FF00] text-black shadow-lg shadow-[#D7FF00]/20">
+                <CheckCircle2 size={34} strokeWidth={2.5} />
+              </div>
+              <Sparkles className="absolute -right-3 top-0 text-[#D7FF00]" size={22} />
+              <Sparkles className="absolute -bottom-1 -left-3 text-[#F000A8]" size={18} />
+            </div>
+
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D7FF00]/20 bg-[#D7FF00]/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#D7FF00]">
+              <CheckCircle2 size={14} />
+              Booking successful
             </span>
 
-            <div>
-              <p className="text-sm font-bold text-[#F7F7F4]">
-                Booking confirmed
+            <h2 className="mt-4 text-2xl font-black tracking-tight text-[#F7F7F4] sm:text-3xl">
+              It&apos;s confirmed!
+            </h2>
+
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#A3A3A0]">
+              Thank you for booking with Spotly. Your next great experience starts here!
+            </p>
+          </div>
+
+          <div className="relative mt-7 overflow-hidden rounded-2xl border border-white/10 bg-[#131313]">
+            <div className="border-b border-dashed border-white/15 p-4 sm:p-5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#A3A3A0]">
+                Your event
               </p>
-              <p className="text-xs text-[#A3A3A0]">
-                Your demo booking was created successfully.
-              </p>
+              <h3 className="mt-2 text-lg font-bold text-[#F7F7F4]">
+                {eventTitle}
+              </h3>
+
+              <div className="mt-4 space-y-3 text-sm text-[#A3A3A0]">
+                <div className="flex items-center gap-3">
+                  <CalendarDays size={17} className="shrink-0 text-[#D7FF00]" />
+                  <span>
+                    {new Date(eventStartsAt).toLocaleString(undefined, {
+                      dateStyle: 'long',
+                      timeStyle: 'short',
+                    })}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <MapPin size={17} className="shrink-0 text-[#D7FF00]" />
+                  <span>{eventVenue}, {eventCity}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-widest text-[#A3A3A0]">
+                  Ticket details
+                </span>
+                <Ticket size={18} className="text-[#D7FF00]" />
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#A3A3A0]">Booking ID</span>
+                  <span className="max-w-[180px] break-all text-right font-semibold text-[#F7F7F4]">
+                    {booking.id}
+                  </span>
+                </div>
+
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#A3A3A0]">Ticket type</span>
+                  <span className="text-right font-semibold text-[#F7F7F4]">
+                    {ticketTiers.find(
+                      (tier) => tier.id === booking.ticket_type_id,
+                    )?.name ?? 'Ticket'}
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-[#A3A3A0]">Quantity</span>
+                  <span className="font-semibold text-[#F7F7F4]">
+                    {booking.qty}
+                  </span>
+                </div>
+
+                <div className="flex justify-between">
+                  <span className="text-[#A3A3A0]">Status</span>
+                  <span className="font-bold capitalize text-[#D7FF00]">
+                    {booking.status}
+                  </span>
+                </div>
+
+                <div className="my-3 border-t border-dashed border-white/15" />
+
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold text-[#A3A3A0]">Total amount</span>
+                  <span className="text-xl font-black text-[#D7FF00]">
+                    {formatPrice(
+                      (ticketTiers.find(
+                        (tier) => tier.id === booking.ticket_type_id,
+                      )?.price_paise ?? 0) * booking.qty,
+                    )}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 space-y-3 rounded-xl bg-[#131313] p-4 text-sm">
-            <div className="flex justify-between gap-3">
-              <span className="text-[#A3A3A0]">Booking ID</span>
-              <span className="max-w-[170px] break-all text-right font-semibold text-[#F7F7F4]">
-                {booking.id}
-              </span>
-            </div>
+          <button
+            type="button"
+            onClick={() => {
+              const bookedTier = ticketTiers.find(
+                (tier) => tier.id === booking.ticket_type_id,
+              )
 
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A0]">Ticket type</span>
-              <span className="font-semibold text-[#F7F7F4]">
-                {ticketTiers.find(
-                  (tier) => tier.id === booking.ticket_type_id,
-                )?.name ?? 'Ticket'}
-              </span>
-            </div>
+              if (!bookedTier) return
 
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A0]">Quantity</span>
-              <span className="font-semibold text-[#F7F7F4]">
-                {booking.qty}
-              </span>
-            </div>
+              downloadTicketPdf({
+                bookingId: booking.id,
+                eventTitle,
+                eventCity,
+                eventVenue,
+                eventStartsAt,
+                ticketTypeName: bookedTier.name,
+                quantity: booking.qty,
+                unitPricePaise: bookedTier.price_paise,
+                bookedAt: booking.created_at,
+              })
+            }}
+            className="relative mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D7FF00] px-4 py-3.5 text-sm font-extrabold text-black transition hover:-translate-y-0.5 hover:bg-[#E4FF4D] hover:shadow-lg hover:shadow-[#D7FF00]/10"
+          >
+            <Download size={18} />
+            Download booking receipt
+          </button>
 
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A0]">Status</span>
-              <span className="font-bold text-[#D7FF00]">
-                {booking.status}
-              </span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={onViewBookings}
+            className="relative mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3.5 text-sm font-bold text-[#F7F7F4] transition hover:border-[#D7FF00]/50 hover:bg-white/[0.08] hover:text-[#D7FF00]"
+          >
+            <Ticket size={18} />
+            View my bookings
+          </button>
 
-          <p className="mt-4 text-xs leading-5 text-[#A3A3A0]">
+          <p className="relative mt-4 text-center text-xs leading-5 text-[#A3A3A0]">
             Demo confirmation only. No payment was collected or processed.
+            This receipt is not a valid entry ticket.
           </p>
-        </div>
-      ) : activeHold ? (
+        </div></div>
+      ), document.body) : activeHold ? (
         <div className="mt-6 rounded-2xl border border-[#cfe0ff] bg-[#1C1B1B] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-bold text-[#F7F7F4]">
@@ -705,4 +820,11 @@ export default function BookingPanel({
     </aside>
   )
 }
+
+
+
+
+
+
+
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import axios from 'axios'
 import {
   Link,
@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  ChevronDown,
   Clock3,
   Heart,
   LogIn,
@@ -59,6 +60,13 @@ type EventListResponse = {
   limit: number
   offset: number
   items: Event[]
+}
+
+type UserProfile = {
+  id: string
+  email: string
+  role: string
+  created_at: string
 }
 
 const getEventImage = (event: Event): string => {
@@ -320,11 +328,15 @@ function EventDetailsRoute({
         <BookingPanel
           eventId={event.id}
           eventTitle={event.title}
+          eventCity={event.city}
+          eventVenue={event.venue}
+          eventStartsAt={event.starts_at}
           ticketTiers={event.ticket_tiers}
           apiBaseUrl={API_BASE_URL}
           authToken={authToken}
           onRequestAuth={onRequestAuth}
           onSignedOut={onSignedOut}
+          onViewBookings={() => navigate('/bookings')}
           onInventoryChanged={() => {
             void onRefreshEvent(event.id)
           }}
@@ -347,30 +359,98 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('')
   const [locationQuery, setLocationQuery] = useState('')
   const [selectedCity, setSelectedCity] = useState('All cities')
-  const [savedEvents, setSavedEvents] = useState<string[]>(() => {
-    try {
-      const stored = localStorage.getItem('spotly_saved_events')
-      if (!stored) return []
-      const parsed: unknown = JSON.parse(stored)
-      return Array.isArray(parsed)
-        ? parsed.filter((id): id is string => typeof id === 'string')
-        : []
-    } catch {
-      return []
-    }
-  })
+  const [savedEvents, setSavedEvents] = useState<string[]>([])
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [wishlistLoadedForUser, setWishlistLoadedForUser] = useState<string | null>(null)
 
   const [authToken, setAuthToken] = useState(
     () => localStorage.getItem('spotly_access_token') ?? '',
   )
 
+  // Resolve the account ID from the authenticated session.
   useEffect(() => {
-    try {
-      localStorage.setItem('spotly_saved_events', JSON.stringify(savedEvents))
-    } catch {
-      // ignore storage errors
+    let active = true
+    if (!authToken) {
+      return () => {
+        active = false
+      }
     }
-  }, [savedEvents])
+
+
+    const loadProfile = async () => {
+      try {
+        const response = await axios.get<UserProfile>(
+          `${API_BASE_URL}/auth/me`,
+          {
+            headers: { Authorization: `Bearer ${authToken}` },
+            timeout: 10000,
+          },
+        )
+
+        if (active) {
+          setProfile(response.data)
+          setCurrentUserId(response.data.id)
+        }
+      } catch {
+        if (active) {
+          setProfile(null)
+          localStorage.removeItem('spotly_access_token')
+          setAuthToken('')
+        }
+      }
+    }
+
+    void loadProfile()
+
+    return () => {
+      active = false
+    }
+  }, [authToken])
+
+  // Load only the wishlist belonging to the authenticated account.
+  useEffect(() => {
+    if (!currentUserId) {
+      return
+    }
+
+    let saved: string[] = []
+
+    try {
+      const stored = localStorage.getItem(`spotly_saved_events:${currentUserId}`)
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored)
+        if (Array.isArray(parsed)) {
+          saved = parsed.filter((id): id is string => typeof id === 'string')
+        }
+      }
+    } catch {
+      saved = []
+    }
+
+    setSavedEvents(saved)
+    setWishlistLoadedForUser(currentUserId)
+  }, [currentUserId])
+
+  // Never save until the wishlist for this exact account has loaded.
+  useEffect(() => {
+    if (!currentUserId || wishlistLoadedForUser !== currentUserId) return
+
+    try {
+      localStorage.setItem(
+        `spotly_saved_events:${currentUserId}`,
+        JSON.stringify(savedEvents),
+      )
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [currentUserId, wishlistLoadedForUser, savedEvents])
+
+  // The old key was shared by every account and cannot be safely attributed.
+  useEffect(() => {
+    localStorage.removeItem('spotly_saved_events')
+  }, [])
 
   const fetchEvents = useCallback(async () => {
     try {
@@ -446,7 +526,13 @@ function App() {
   }
 
   const handleAuthenticated = (token: string, role: string) => {
+    setProfile(null)
+    setProfileMenuOpen(false)
+    setCurrentUserId(null)
+    setSavedEvents([])
+    setWishlistLoadedForUser(null)
     setAuthToken(token)
+
     if (role === 'organizer' || role === 'admin') {
       navigate('/organizer')
       return
@@ -455,7 +541,12 @@ function App() {
   }
 
   const handleSignedOut = () => {
+    setProfile(null)
+    setProfileMenuOpen(false)
     localStorage.removeItem('spotly_access_token')
+    setCurrentUserId(null)
+    setSavedEvents([])
+    setWishlistLoadedForUser(null)
     setAuthToken('')
     setMobileMenuOpen(false)
     navigate('/login')
@@ -601,14 +692,71 @@ function App() {
             </Link>
 
             {authToken ? (
-              <button
-                type="button"
-                onClick={handleSignedOut}
-                className="spotly-header-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-[#F000A8]"
-              >
-                <LogOut size={14} />
-                Log out
-              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                  aria-label="Open account menu"
+                  aria-expanded={profileMenuOpen}
+                  className="spotly-header-btn inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D7FF00] text-sm font-black uppercase text-[#050505]">
+                    {profile?.email?.charAt(0) ?? 'U'}
+                  </span>
+                  <span className="max-w-[110px] truncate text-xs font-bold text-[#F7F7F4]">
+                    {profile?.email?.split('@')[0] ?? 'Account'}
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    className={profileMenuOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+                  />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-xl border border-[#30302D] bg-[#111110] p-2 shadow-2xl">
+                    <div className="border-b border-[#30302D] px-3 py-3">
+                      <p className="truncate text-sm font-bold text-[#F7F7F4]">
+                        {profile?.email ?? 'Loading account...'}
+                      </p>
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#A3A3A0]">
+                        {profile?.role ?? 'Account'}
+                      </p>
+                    </div>
+
+                    <Link
+                      to="/profile"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-3 text-sm text-[#F7F7F4] transition hover:bg-[#242421]"
+                    >
+                      My Profile
+                    </Link>
+                    <Link
+                      to="/bookings"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-3 text-sm text-[#F7F7F4] transition hover:bg-[#242421]"
+                    >
+                      My Bookings
+                    </Link>
+                    <Link
+                      to="/saved"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="block rounded-lg px-3 py-3 text-sm text-[#F7F7F4] transition hover:bg-[#242421]"
+                    >
+                      Saved Events
+                    </Link>
+
+                    <div className="my-1 border-t border-[#30302D]" />
+                    <button
+                      type="button"
+                      onClick={handleSignedOut}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-sm font-semibold text-[#F000A8] transition hover:bg-[#242421]"
+                    >
+                      <LogOut size={15} />
+                      Log out
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <>
                 <Link
@@ -686,13 +834,35 @@ function App() {
                 Host an event
               </Link>
               {authToken ? (
-                <button
-                  type="button"
-                  onClick={handleSignedOut}
-                  className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F000A8] hover:bg-[#1C1B1B]"
-                >
-                  Log out
-                </button>
+                <>
+                  <div className="flex items-center gap-3 rounded-xl border border-[#30302D] bg-[#111110] p-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D7FF00] text-base font-black uppercase text-[#050505]">
+                      {profile?.email?.charAt(0) ?? 'U'}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-[#F7F7F4]">
+                        {profile?.email ?? 'Loading account...'}
+                      </p>
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#A3A3A0]">
+                        {profile?.role ?? 'Account'}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    to="/profile"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F7F7F4] hover:bg-[#1C1B1B]"
+                  >
+                    My Profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSignedOut}
+                    className="rounded-lg px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#F000A8] hover:bg-[#1C1B1B]"
+                  >
+                    Log out
+                  </button>
+                </>
               ) : (
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <Link
@@ -912,6 +1082,87 @@ function App() {
             )
           }
         />
+        <Route
+          path="/profile"
+          element={
+            authToken ? (
+              <main className="min-h-[70vh] bg-[#050505] px-5 py-14 sm:px-8 sm:py-20">
+                <section className="mx-auto max-w-3xl">
+                  <p className="section-eyebrow">YOUR ACCOUNT</p>
+                  <h1 className="section-title mt-2">MY PROFILE</h1>
+                  <p className="mt-3 text-sm text-[#A3A3A0]">
+                    View your Spotly account information.
+                  </p>
+
+                  <div className="mt-10 rounded-2xl border border-[#30302D] bg-[#111110] p-6 sm:p-8">
+                    {profile ? (
+                      <>
+                        <div className="flex items-center gap-4 border-b border-[#30302D] pb-7">
+                          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#D7FF00] text-2xl font-black uppercase text-[#050505]">
+                            {profile.email.charAt(0)}
+                          </span>
+                          <div className="min-w-0">
+                            <h2 className="break-all text-lg font-bold text-[#F7F7F4]">
+                              {profile.email}
+                            </h2>
+                            <p className="mt-1 text-xs uppercase tracking-widest text-[#A3A3A0]">
+                              {profile.role} account
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-6 pt-7 sm:grid-cols-2">
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A3A3A0]">
+                              Email address
+                            </p>
+                            <p className="mt-2 break-all text-sm text-[#F7F7F4]">
+                              {profile.email}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A3A3A0]">
+                              Account role
+                            </p>
+                            <p className="mt-2 text-sm capitalize text-[#F7F7F4]">
+                              {profile.role}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#A3A3A0]">
+                              Member since
+                            </p>
+                            <p className="mt-2 text-sm text-[#F7F7F4]">
+                              {new Date(profile.created_at).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="py-8 text-sm text-[#A3A3A0]">
+                        Loading your account details...
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="mt-7 text-xs font-bold uppercase tracking-widest text-[#D7FF00] hover:text-[#E4FF4D]"
+                  >
+                    Back to events
+                  </button>
+                </section>
+              </main>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
 
         <Route
           path="/organizer"
@@ -1018,3 +1269,11 @@ function App() {
 }
 
 export default App
+
+
+
+
+
+
+
+

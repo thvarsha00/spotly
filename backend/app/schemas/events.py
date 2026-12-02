@@ -1,16 +1,13 @@
-"""
-Pydantic schemas for Events and Ticket Availability.
+﻿"""
+Pydantic schemas for events, moderation, and ticket availability.
 
-Public response rules:
-  - held, sold, and capacity are never serialized directly.
-  - status and created_at are not exposed in public event responses.
-  - available_quantity is computed as capacity - held - sold.
-  - is_available is True when available_quantity > 0.
+Public responses deliberately exclude moderation metadata and internal
+inventory counters. Organizer/admin responses expose moderation status.
 """
 
 import uuid
 from datetime import datetime, timezone
-from typing import List
+from typing import List, Literal, Optional
 
 from pydantic import (
     BaseModel,
@@ -30,7 +27,6 @@ class TicketTierResponse(BaseModel):
     name: str
     price_paise: int
 
-    # Internal fields used for calculations, never serialized.
     capacity: int = Field(exclude=True)
     held: int = Field(exclude=True)
     sold: int = Field(exclude=True)
@@ -38,20 +34,16 @@ class TicketTierResponse(BaseModel):
     @computed_field
     @property
     def available_quantity(self) -> int:
-        """Calculate the remaining ticket inventory."""
-
         return self.capacity - self.held - self.sold
 
     @computed_field
     @property
     def is_available(self) -> bool:
-        """Return whether at least one ticket is available."""
-
         return self.available_quantity > 0
 
 
 class EventResponse(BaseModel):
-    """Public view of an event."""
+    """Public view of a published event."""
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -72,12 +64,77 @@ class EventResponse(BaseModel):
 
 
 class EventListResponse(BaseModel):
-    """Paginated response for GET /events."""
+    """Paginated public event list."""
 
     total: int
     limit: int
     offset: int
     items: List[EventResponse]
+
+
+class OrganizerEventResponse(EventResponse):
+    """Event view available to its organizer and administrators."""
+
+    status: Literal[
+        "draft",
+        "pending_review",
+        "published",
+        "rejected",
+    ]
+    submitted_at: Optional[datetime] = None
+    reviewed_at: Optional[datetime] = None
+    review_note: Optional[str] = None
+    created_at: datetime
+
+
+class OrganizerEventListResponse(BaseModel):
+    """Paginated list of an organizer's events."""
+
+    total: int
+    limit: int
+    offset: int
+    items: List[OrganizerEventResponse]
+
+
+class AdminEventResponse(OrganizerEventResponse):
+    """Moderation view with the organizer's email address."""
+
+    organizer_email: Optional[str] = None
+
+
+class AdminEventListResponse(BaseModel):
+    """Paginated event moderation queue."""
+
+    total: int
+    limit: int
+    offset: int
+    items: List[AdminEventResponse]
+
+
+class EventReviewRequest(BaseModel):
+    """Admin decision for a submitted event."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True,
+    )
+
+    decision: Literal["approved", "rejected"]
+    review_note: Optional[str] = Field(
+        default=None,
+        max_length=2000,
+    )
+
+    @field_validator("review_note")
+    @classmethod
+    def normalize_review_note(
+        cls,
+        value: Optional[str],
+    ) -> Optional[str]:
+        if value is None:
+            return None
+        value = value.strip()
+        return value or None
 
 
 class TicketTierCreateRequest(BaseModel):

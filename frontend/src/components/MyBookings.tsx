@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import { downloadTicketPdf } from '../utils/ticketPdf'
 import { motion, MotionConfig } from 'motion/react'
 import {
   ArrowLeft,
@@ -31,6 +32,10 @@ type BookingHistoryItem = {
   ticket_type_name: string
   event_id: string
   event_title: string
+  ticket_price_paise: number
+  event_city: string
+  event_venue: string
+  event_starts_at: string
   qty: number
   status: 'confirmed' | 'cancelled'
   created_at: string
@@ -441,7 +446,28 @@ export default function MyBookings({
                             Booking ID: {booking.id}
                           </span>
                           {booking.status === 'confirmed' && (
-                            <button
+                            <>
+                              <button
+      type="button"
+      onClick={() =>
+        downloadTicketPdf({
+          bookingId: booking.id,
+          eventTitle: booking.event_title,
+          eventCity: booking.event_city,
+          eventVenue: booking.event_venue,
+          eventStartsAt: booking.event_starts_at,
+          ticketTypeName: booking.ticket_type_name,
+          quantity: booking.qty,
+          unitPricePaise: booking.ticket_price_paise,
+          bookedAt: booking.created_at,
+        })
+      }
+      className="rounded-lg border border-[#D7FF00]/50 px-4 py-2 text-xs font-semibold text-[#D7FF00] transition hover:bg-[#D7FF00] hover:text-black"
+    >
+      Download PDF
+    </button>
+
+    <button
                               type="button"
                               onClick={() => void cancelBooking(booking)}
                               disabled={cancellingId !== null}
@@ -451,6 +477,7 @@ export default function MyBookings({
                                 ? 'Cancelling...'
                                 : 'Cancel booking'}
                             </button>
+                            </>
                           )}
                         </div>
                       </motion.article>

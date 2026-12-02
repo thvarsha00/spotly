@@ -1,5 +1,4 @@
-﻿
-import uuid
+﻿import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, List
 
@@ -15,6 +14,7 @@ if TYPE_CHECKING:
     from app.models.idempotency import IdempotencyKey
     from app.models.audit import AuditLog
     from app.models.event import Event
+    from app.models.organizer_application import OrganizerApplication
 
 
 class User(Base):
@@ -56,7 +56,7 @@ class User(Base):
         server_default=func.now(),
     )
 
-    # Relationships
+    # Existing relationships
     holds: Mapped[List["Hold"]] = relationship(
         "Hold",
         back_populates="user",
@@ -87,3 +87,15 @@ class User(Base):
         foreign_keys="Event.organizer_id",
     )
 
+    # Organizer application relationships
+    organizer_applications: Mapped[List["OrganizerApplication"]] = relationship(
+        "OrganizerApplication",
+        foreign_keys="OrganizerApplication.user_id",
+        passive_deletes="all",
+    )
+
+    reviewed_organizer_applications: Mapped[List["OrganizerApplication"]] = relationship(
+        "OrganizerApplication",
+        foreign_keys="OrganizerApplication.reviewed_by",
+        passive_deletes="all",
+    )

@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react'
+﻿import { useEffect, useState, type FormEvent } from 'react'
 import axios from 'axios'
+import EventModerationWorkspace from './EventModerationWorkspace'
 import {
   AlertCircle,
   ArrowLeft,
@@ -517,6 +518,20 @@ export default function OrganizerPortal({
                 </button>
               </div>
 
+              {profile.role === 'admin' ? (
+                <EventModerationWorkspace
+                  apiBaseUrl={apiBaseUrl}
+                  token={token}
+                  role="admin"
+                />
+              ) : (
+                <>
+                  <EventModerationWorkspace
+                    apiBaseUrl={apiBaseUrl}
+                    token={token}
+                    role="organizer"
+                    refreshKey={createdEvent?.id ?? ''}
+                  />
               <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <section>
                   <div className="flex items-center gap-2">
@@ -728,6 +743,8 @@ export default function OrganizerPortal({
                   </p>
                 </div>
               )}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -735,3 +752,4 @@ export default function OrganizerPortal({
     </main>
   )
 }
+

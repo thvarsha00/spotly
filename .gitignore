@@ -89,3 +89,24 @@ PROMPTS_phase8b_append.md
 *_INTEGRATION*.txt
 *_INTEGRATION*.txt
 backend/apply_payment_guards.py
+.neon
+
+# Local backups and recovery artifacts
+*.backup
+*.backup-*
+*.profile-backup
+*.pre-overlay-edit
+*.bak-*
+*.bundle
+backend/*recovery*.txt
+backend/test_write.txt
+
+# Local Neon configuration (not required by the application)
+neon.ts
+
+# Root-level Neon CLI tooling (not application dependencies)
+/package.json
+/package-lock.json
+
+# Local recovered test notes
+/backend/recovered_organizer_tests.txt

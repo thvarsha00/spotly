@@ -30,6 +30,10 @@ class BookingHistoryItem(BaseModel):
     ticket_type_name: str
     event_id: uuid.UUID
     event_title: str
+    ticket_price_paise: int
+    event_city: str
+    event_venue: str
+    event_starts_at: datetime
     qty: int
     status: Literal["confirmed", "cancelled"]
     created_at: datetime

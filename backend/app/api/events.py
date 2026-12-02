@@ -1,26 +1,13 @@
-"""
-Events API — Phase 5 and Phase 7.
+﻿"""
+Events API — public events, organizer management, and submissions.
 
-Endpoints
----------
-GET /events               Paginated list of published events.
-GET /events/{event_id}    Single published event by UUID.
-POST /events              Create a draft event (organizer/admin only).
-
-Design rules
-------------
-- Public GET endpoints return only published events.
-- Draft and nonexistent events produce identical 404 responses.
-- Ticket availability is computed in the schema layer.
-- Internal inventory counters are never exposed publicly.
-- selectinload avoids N+1 queries.
-- Event and initial ticket tier creation are atomic.
-- The organizer is taken from the authenticated user.
-- Newly created events always start as drafts.
+Public endpoints expose published events only.
+Organizers can manage their own events and submit them for review.
 """
 
 import uuid
-from typing import Annotated
+from datetime import datetime, timezone
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
@@ -28,6 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import require_organizer
 from app.db import get_db
+from app.models.audit import AuditLog
 from app.models.event import Event
 from app.models.ticket_type import TicketType
 from app.models.user import User
@@ -35,6 +23,8 @@ from app.schemas.events import (
     EventCreateRequest,
     EventListResponse,
     EventResponse,
+    OrganizerEventListResponse,
+    OrganizerEventResponse,
 )
 
 router = APIRouter(prefix="/events", tags=["events"])
@@ -45,10 +35,6 @@ router = APIRouter(prefix="/events", tags=["events"])
     response_model=EventResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a draft event",
-    description=(
-        "Create a new draft event and its initial ticket tier. "
-        "Only organizers and admins can create events."
-    ),
 )
 def create_event(
     request: EventCreateRequest,
@@ -103,41 +89,156 @@ def create_event(
 
 
 @router.get(
+    "/mine",
+    response_model=OrganizerEventListResponse,
+    summary="List the current organizer's events",
+)
+def list_my_events(
+    current_user: Annotated[User, Depends(require_organizer)],
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    event_status: Annotated[
+        Literal["draft", "pending_review", "published", "rejected"] | None,
+        Query(alias="status"),
+    ] = None,
+) -> OrganizerEventListResponse:
+    """Return only events owned by the authenticated user."""
+
+    filters = [Event.organizer_id == current_user.id]
+
+    if event_status is not None:
+        filters.append(Event.status == event_status)
+
+    total = db.scalar(
+        select(func.count(Event.id)).where(*filters)
+    ) or 0
+
+    events = db.scalars(
+        select(Event)
+        .where(*filters)
+        .order_by(Event.created_at.desc(), Event.id.asc())
+        .offset(offset)
+        .limit(limit)
+        .options(selectinload(Event.ticket_types))
+    ).all()
+
+    return OrganizerEventListResponse(
+        total=total,
+        limit=limit,
+        offset=offset,
+        items=[
+            OrganizerEventResponse.model_validate(event)
+            for event in events
+        ],
+    )
+
+
+@router.post(
+    "/{event_id}/submit",
+    response_model=OrganizerEventResponse,
+    summary="Submit an event for admin review",
+)
+def submit_event(
+    event_id: uuid.UUID,
+    current_user: Annotated[User, Depends(require_organizer)],
+    db: Annotated[Session, Depends(get_db)],
+) -> OrganizerEventResponse:
+    """
+    Submit an owned draft or rejected event for moderation.
+
+    The event is locked while its status is changed.
+    """
+
+    event = db.scalar(
+        select(Event)
+        .where(Event.id == event_id)
+        .with_for_update()
+    )
+
+    if event is None or event.organizer_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found",
+        )
+
+    if event.status not in ("draft", "rejected"):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only draft or rejected events can be submitted.",
+        )
+
+    previous_status = event.status
+    now = datetime.now(timezone.utc)
+
+    event.status = "pending_review"
+    event.submitted_at = now
+    event.reviewed_by = None
+    event.reviewed_at = None
+    event.review_note = None
+
+    db.add(
+        AuditLog(
+            actor_id=current_user.id,
+            action="event.submitted",
+            entity="event",
+            entity_id=str(event.id),
+            detail={
+                "previous_status": previous_status,
+                "new_status": "pending_review",
+            },
+        )
+    )
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    submitted_event = db.scalar(
+        select(Event)
+        .where(Event.id == event_id)
+        .options(selectinload(Event.ticket_types))
+    )
+
+    if submitted_event is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not retrieve the submitted event.",
+        )
+
+    return OrganizerEventResponse.model_validate(submitted_event)
+
+
+@router.get(
     "",
     response_model=EventListResponse,
     summary="List published events",
-    description=(
-        "Return a paginated list of published events sorted by start time "
-        "(ascending). No authentication required."
-    ),
 )
 def list_events(
     db: Annotated[Session, Depends(get_db)],
     limit: Annotated[
         int,
-        Query(
-            ge=1,
-            le=100,
-            description="Maximum number of events to return (1–100).",
-        ),
+        Query(ge=1, le=100),
     ] = 20,
     offset: Annotated[
         int,
-        Query(
-            ge=0,
-            description="Number of events to skip before returning results.",
-        ),
+        Query(ge=0),
     ] = 0,
     category: Annotated[
         str | None,
         Query(description="Optional genre/category filter."),
     ] = None,
 ) -> EventListResponse:
+    """Return published events only."""
+
     filters = [Event.status == "published"]
+
     if category is not None and category.strip():
         filters.append(Event.category == category.strip())
 
-    total: int = db.scalar(
+    total = db.scalar(
         select(func.count(Event.id)).where(*filters)
     ) or 0
 
@@ -154,7 +255,10 @@ def list_events(
         total=total,
         limit=limit,
         offset=offset,
-        items=[EventResponse.model_validate(event) for event in events],
+        items=[
+            EventResponse.model_validate(event)
+            for event in events
+        ],
     )
 
 
@@ -162,16 +266,13 @@ def list_events(
     "/{event_id}",
     response_model=EventResponse,
     summary="Get a single published event",
-    description=(
-        "Return one published event with ticket tier availability. "
-        "Returns 404 for both nonexistent events and draft events. "
-        "No authentication required."
-    ),
 )
 def get_event(
     event_id: uuid.UUID,
     db: Annotated[Session, Depends(get_db)],
 ) -> EventResponse:
+    """Return a published event or the same 404 for hidden events."""
+
     event = db.scalar(
         select(Event)
         .where(
@@ -188,3 +289,5 @@ def get_event(
         )
 
     return EventResponse.model_validate(event)
+
+
